@@ -12,11 +12,10 @@ const roles = {
 type DemoButtonProps = {
   role: keyof typeof roles;
   next?: string;
-  variant?: "accent" | "yellow" | "outline";
   size?: "regular" | "small";
 };
 
-export function DemoButton({ role, next, variant = "outline", size }: DemoButtonProps) {
+export function DemoButton({ role, next, size }: DemoButtonProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { label, home } = roles[role];
@@ -32,7 +31,7 @@ export function DemoButton({ role, next, variant = "outline", size }: DemoButton
 
   return (
     <div className="grid content-start gap-1.5">
-      <button type="button" className={buttonClass({ variant, size })} disabled={pending} onClick={start}>
+      <button type="button" className={buttonClass({ variant: "outline", size })} disabled={pending} onClick={start}>
         {pending ? "Menyiapkan…" : label}
       </button>
       {error && (

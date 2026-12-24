@@ -29,8 +29,20 @@ test("US-10 sampai US-12: buat event, tambah tiket, terbitkan, lalu batalkan", a
   await main.getByRole("button", { name: "Tambah tiket" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nama").fill("Reguler");
+
+  // Saat server lambat, dialog tetap terbuka sampai tiket barunya tampil.
+  const slowRefresh = (url: URL) => url.pathname.startsWith("/admin/events/") && url.searchParams.has("_rsc");
+  await page.route(slowRefresh, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await dialog.getByRole("button", { name: "Tambah" }).click();
-  await expect(main.getByRole("heading", { name: "Reguler" })).toBeVisible();
+  await page.waitForResponse((response) => response.url().endsWith("/ticket-types"));
+  await expect(dialog.getByRole("button", { name: "Memproses…" })).toBeDisabled();
+  await expect(dialog).toBeHidden();
+  expect(await main.getByRole("heading", { name: "Reguler" }).isVisible()).toBe(true);
+  await page.unroute(slowRefresh);
+
   await main.getByRole("button", { name: "Terbitkan" }).click();
   const link = main.getByRole("link", { name: /^\/events\// });
   const path = (await link.getAttribute("href"))!;
@@ -47,4 +59,12 @@ test("US-10 sampai US-12: buat event, tambah tiket, terbitkan, lalu batalkan", a
   await expect(main.getByText("Alasan pembatalan:")).toBeVisible();
   await visitor.reload();
   await expect(visitor.getByText("Event ini dibatalkan.")).toBeVisible();
+
+  // Menghapus event kembali ke daftar, dan event itu sudah tidak ada di sana.
+  await main.getByRole("button", { name: "Hapus" }).click();
+  await dialog.getByRole("button", { name: "Hapus event" }).click();
+  await expect(page).toHaveURL(/\/admin\/events$/);
+  await expect(main.getByRole("heading", { name: "Event", exact: true })).toBeVisible();
+  // Next.js menyimpan halaman sebelumnya dalam keadaan tersembunyi, jadi hitung yang terlihat saja.
+  await expect(main.getByText(title).filter({ visible: true })).toHaveCount(0);
 });

@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
 import type { EventSummary } from "@/features/events/summary";
-import { useReducedMotionPreference } from "./motion-control";
+import { useReducedMotionPreference } from "./reduced-motion";
 
 /** Dua baris nama kota yang bergeser berlawanan arah mengikuti gulir halaman. */
 export function CityRows({ events }: { events: EventSummary[] }) {

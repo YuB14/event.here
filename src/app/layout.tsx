@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Anybody, Geist } from "next/font/google";
-import { DemoBar } from "@/components/site/demo-bar";
 import { SkipLink } from "@/components/site/skip-link";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
@@ -18,8 +17,8 @@ const anybody = Anybody({
 
 export const metadata: Metadata = {
   title: {
-    default: "Event Platform: temukan acara di kotamu",
-    template: "%s | Event Platform",
+    default: "Event Here: temukan acara di kotamu",
+    template: "%s | Event Here",
   },
   description:
     "Proyek portofolio platform event: temukan acara, ambil tiket, dan tunjukkan QR di pintu masuk. Semua event fiktif.",
@@ -38,7 +37,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <SkipLink />
-        <DemoBar />
         {children}
       </body>
     </html>

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { eventHref } from "@/features/events/links";
 import type { EventSummary } from "@/features/events/summary";
 import styles from "./landing.module.css";
-import { PauseButton, useMotionControl, useReducedMotionPreference } from "./motion-control";
+import { useReducedMotionPreference } from "./reduced-motion";
 import { TiltCard } from "./tilt-card";
 
 const PIXELS_PER_SECOND = 55;
@@ -20,7 +20,6 @@ export function LiveEvents({ events }: { events: EventSummary[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const holdUntil = useRef(0);
   const [copies, setCopies] = useState(2);
-  const { paused } = useMotionControl();
   const reduced = useReducedMotionPreference();
   const visible = useInView(scrollerRef);
 
@@ -38,7 +37,7 @@ export function LiveEvents({ events }: { events: EventSummary[] }) {
 
   useEffect(() => {
     const scroller = scrollerRef.current;
-    if (!scroller || paused || reduced || !visible) return;
+    if (!scroller || reduced || !visible) return;
     let frame = 0;
     let last = performance.now();
     let position = scroller.scrollLeft;
@@ -62,7 +61,7 @@ export function LiveEvents({ events }: { events: EventSummary[] }) {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [paused, reduced, visible]);
+  }, [reduced, visible]);
 
   function hold(milliseconds: number) {
     holdUntil.current = performance.now() + milliseconds;
@@ -84,20 +83,9 @@ export function LiveEvents({ events }: { events: EventSummary[] }) {
 
   return (
     <section className="overflow-clip py-14 md:py-20" aria-labelledby="live-title">
-      <div className="shell flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h2 id="live-title" className="mr-auto text-[clamp(1.6rem,3.2vw,2.4rem)]">
-          Sedang berlangsung
-        </h2>
-        <div className="flex gap-2">
-          <PauseButton className="bg-ink text-bg" />
-          <button type="button" className="chip bg-ink text-bg" aria-label="Event sebelumnya" onClick={() => move(-1)}>
-            <Arrow className="rotate-180" />
-          </button>
-          <button type="button" className="chip bg-ink text-bg" aria-label="Event berikutnya" onClick={() => move(1)}>
-            <Arrow />
-          </button>
-        </div>
-      </div>
+      <h2 id="live-title" className="shell text-[clamp(1.6rem,3.2vw,2.4rem)]">
+        Sedang berlangsung
+      </h2>
       <div
         ref={scrollerRef}
         className="mt-3 flex overflow-x-auto py-4 [scrollbar-width:none]"
@@ -115,6 +103,14 @@ export function LiveEvents({ events }: { events: EventSummary[] }) {
             ))}
           </ul>
         ))}
+      </div>
+      <div className="mt-3 flex justify-center gap-3">
+        <button type="button" className="chip bg-ink px-5 text-bg" aria-label="Event sebelumnya" onClick={() => move(-1)}>
+          <Arrow className="rotate-180" />
+        </button>
+        <button type="button" className="chip bg-ink px-5 text-bg" aria-label="Event berikutnya" onClick={() => move(1)}>
+          <Arrow />
+        </button>
       </div>
     </section>
   );

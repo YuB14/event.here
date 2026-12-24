@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { eventHref } from "@/features/events/links";
+import { eventHref, type EventsPath } from "@/features/events/links";
 import type { EventSummary } from "@/features/events/summary";
 
-export function EventCard({ event }: { event: EventSummary }) {
+export function EventCard({ event, base }: { event: EventSummary; base?: EventsPath }) {
   return (
     <article className="group relative flex h-full flex-col transition-transform duration-150 motion-safe:hover:-translate-y-1">
       <ViewTransition name={`cover-${event.slug}`} share="morph" default="none">
@@ -33,7 +33,7 @@ export function EventCard({ event }: { event: EventSummary }) {
       </ViewTransition>
       <h3 className="mt-3.5 mb-1 text-lg leading-tight">
         <Link
-          href={eventHref(event.slug)}
+          href={eventHref(event.slug, base)}
           className="after:absolute after:inset-0 after:rounded-card"
         >
           {event.title}

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FlatTicket } from "@/components/landing/flat-ticket";
 import landing from "@/components/landing/landing.module.css";
 import { TiltCard } from "@/components/landing/tilt-card";
+import { DemoBar } from "@/components/site/demo-bar";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getPublicEvent } from "@/features/events/queries";
@@ -25,6 +26,7 @@ const copy = {
 export function AuthPage({ mode, searchParams }: AuthPageProps) {
   return (
     <>
+      <DemoBar />
       <SiteHeader />
       <div className="grid flex-1 lg:grid-cols-2">
         <div
@@ -69,7 +71,7 @@ async function AuthContent({ mode, searchParams }: AuthPageProps) {
   const target = /^\/(dashboard|admin|events)(\/|\?|$)/.test(path) ? path : undefined;
   if (user) redirect(target ?? (user.role === "ADMIN" ? "/admin" : "/dashboard"));
 
-  const slug = /^\/events\/([^/?]+)$/.exec(path)?.[1];
+  const slug = /^(?:\/dashboard)?\/events\/([^/?]+)$/.exec(path)?.[1];
   const event = slug && (await getPublicEvent(slug));
   const { other, link, href } = copy[mode];
   return (

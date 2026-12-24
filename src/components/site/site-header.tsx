@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getPageUser } from "@/lib/session";
+import { Brand } from "./brand";
 
 export function SiteHeader() {
   return (
@@ -10,9 +11,9 @@ export function SiteHeader() {
       <div className="shell flex items-center gap-1 py-2">
         <Link
           href="/"
-          className="mr-auto py-2.5 font-display text-[15px] whitespace-nowrap font-black [font-stretch:120%] sm:text-lg"
+          className="mr-auto flex min-h-11 items-center text-[15px] sm:text-lg"
         >
-          Event Platform
+          <Brand />
         </Link>
         <Link
           href="/events"

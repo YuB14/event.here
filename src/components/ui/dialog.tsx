@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import { callApi } from "@/lib/api-client";
 import { buttonClass } from "./button-link";
 
@@ -11,25 +11,40 @@ type Errors = { message: string; fields?: Record<string, string[]> };
 export function useDialogRequest() {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
-  const [pending, setPending] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
   const [errors, setErrors] = useState<Errors | null>(null);
+  const finish = useRef<(() => void) | null>(null);
 
-  async function send(method: string, path: string, body?: unknown) {
-    setPending(true);
+  // Dialog baru ditutup setelah data baru tampil, agar tidak ada jeda dengan data lama.
+  useEffect(() => {
+    if (refreshing || !finish.current) return;
+    ref.current?.close();
+    finish.current();
+    finish.current = null;
+  }, [refreshing]);
+
+  /** Selesai setelah halaman memuat data baru, atau berpindah ke `goTo`. */
+  async function send(method: string, path: string, body?: unknown, goTo?: string) {
+    setSending(true);
     setErrors(null);
     const result = await callApi(method, path, body);
-    setPending(false);
+    setSending(false);
     if (!result.ok) {
       setErrors({ message: result.error.message, fields: result.error.fieldErrors });
       return false;
     }
-    ref.current?.close();
-    router.refresh();
-    return true;
+    return new Promise<boolean>((resolve) => {
+      finish.current = () => resolve(true);
+      startRefresh(() => {
+        router.refresh();
+        if (goTo) router.push(goTo);
+      });
+    });
   }
 
   const request = {
-    pending,
+    pending: sending || refreshing,
     errors,
     send,
     open: () => ref.current?.showModal(),

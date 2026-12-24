@@ -1,7 +1,7 @@
 "use client";
 
 import { Component, useSyncExternalStore, type ReactNode } from "react";
-import { useReducedMotionPreference } from "./motion-control";
+import { useReducedMotionPreference } from "./reduced-motion";
 
 /**
  * Tidak membuat konteks WebGL percobaan karena itu lambat. Jika ternyata gagal

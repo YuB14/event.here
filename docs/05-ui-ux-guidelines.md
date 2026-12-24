@@ -43,12 +43,12 @@ Bahasa visualnya diambil dari poster festival dan tiket kertas: bidang warna rat
 
 Urutan bagian:
 
-1. **Hero:** bidang koral dengan sorot lampu, judul "Ada acara apa di kotamu?", tombol utama "Jelajahi event", tombol sekunder "Coba sebagai customer" dan "Coba sebagai admin", serta satu adegan 3D. Di bawahnya ada pita nama event yang berjalan.
-2. **Sedang berlangsung:** disembunyikan jika kosong.
+1. **Hero:** bidang koral dengan sorot lampu, judul "Ada acara apa di kotamu?", tombol utama "Jelajahi event", tombol sekunder "Buat akun", serta satu adegan 3D. Di bawahnya ada pita nama event yang berjalan.
+2. **Sedang berlangsung:** disembunyikan jika kosong. Tombol geser kiri dan kanan berada di bawah deretan kartu.
 3. **Akan datang:** grid kartu dengan filter kategori.
 4. **Cara kerja:** tiga langkah. Tiket di sampingnya berubah saat halaman digulir: QR muncul, lalu tersobek dan dicap "Masuk!".
-5. **Tentang proyek:** penjelasan singkat, teknologi, serta tautan GitHub.
-6. **Footer:** kontak pembuat, catatan privasi, dan keterangan demo.
+5. **Penutup:** poster event yang bisa diputar.
+6. **Footer:** logo, tautan utama, dan tombol tema.
 
 ### Adegan 3D
 
@@ -57,9 +57,10 @@ Konsep: tiket tiga dimensi yang mengikuti kursor, dikelilingi serpihan kertas. T
 - Dibuat dengan React Three Fiber (pustaka untuk memakai Three.js di React), hanya satu canvas dan hanya di hero.
 - Gambar statis tampil lebih dulu. Canvas dimuat setelah konten utama lewat `next/dynamic` dengan `ssr: false`, di dalam Client Component.
 - Gambar statis dipertahankan jika reduced motion aktif, WebGL tidak tersedia, atau mode hemat data menyala.
+- Siapkan satu adegan 3D pada satu waktu. Adegan lain baru dimuat saat pengunjung mendekatinya, agar halaman tidak tersendat.
 - Render berhenti saat hero di luar layar atau tab tidak aktif. Batasi pixel ratio maksimum 1,5 di ponsel.
 - Canvas bersifat dekoratif: beri `aria-hidden="true"`. Tombol kendali berada di luar canvas.
-- Sediakan tombol "Jeda gerakan" yang menghentikan 3D, sorot lampu, dan pita. Gerakan yang terus berulang harus bisa dihentikan pengguna.
+- Tidak ada tombol jeda. Gerakan yang berulang hanya berhenti lewat pengaturan reduced motion di perangkat.
 - Di ponsel, kurangi serpihan dan jangan memakai serpihan berwarna gelap di belakang teks.
 
 ### Motion
@@ -95,7 +96,7 @@ Jika batas terlampaui, sederhanakan 3D lebih dulu.
 
 | Elemen | Ketentuan |
 | --- | --- |
-| Label demo | Bilah tipis di atas semua halaman: "Demo: pembayaran simulasi. Semua event fiktif." Tidak menutupi navigasi |
+| Label demo | Bilah tipis di atas halaman event publik, login, dan daftar (tidak di landing page dan dashboard): "Demo: pembayaran simulasi. Semua event fiktif." Tidak menutupi navigasi |
 | Peringatan bayar | Tepat di atas tombol: "Ini simulasi. Jangan mengirim uang sungguhan." Sertakan tautan simulator Midtrans |
 | Tiket | Tulisan "TIKET DEMO" di dekat QR, tanpa menutupi QR |
 | Mode admin demo | Lencana "Hanya lihat"; tombol ubah tampil nonaktif dengan alasan yang terbaca |
@@ -107,6 +108,8 @@ Tombol nonaktif memakai `aria-disabled` dan tetap bisa difokuskan, sehingga alas
 
 | Komponen | Ketentuan |
 | --- | --- |
+| Dialog perubahan data | Tetap terbuka dengan tombol "Memproses…" sampai data baru tampil, lalu menutup sendiri |
+| Kerangka dashboard | Sidebar plum di kiri (laci di ponsel), topbar kuning berisi posisi halaman, tema, dan menu akun, lalu isi. Terpisah penuh dari landing page |
 | Kartu event | Rasio gambar 16:9, judul maksimal 2 baris, seluruh kartu bisa diklik dengan satu tautan |
 | Pemilih tiket | Harga, status, dan jumlah; total selalu terlihat |
 | Formulir | Label di atas input, pesan kesalahan di bawahnya, isian tidak hilang saat gagal |

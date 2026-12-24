@@ -8,7 +8,7 @@ test("daftar dari sebuah event, ubah nama, keluar, lalu masuk lagi", async ({ pa
   const email = `e2e-${randomUUID()}@example.org`;
   // Halaman sebelumnya tetap ada di DOM tetapi tersembunyi, jadi cari di `main` yang tampil.
   const main = page.getByRole("main");
-  await page.goto("/login?next=%2Fevents%2Flayar-tancap");
+  await page.goto("/login?next=%2Fdashboard%2Fevents%2Flayar-tancap");
   await main.getByRole("link", { name: "Buat akun" }).click();
   await expect(main.getByText("Event pilihanmu: Layar Tancap Akhir Pekan")).toBeVisible();
   await main.getByLabel("Nama").fill("Sari");
@@ -16,7 +16,7 @@ test("daftar dari sebuah event, ubah nama, keluar, lalu masuk lagi", async ({ pa
   await main.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Buat akun" }).click();
 
-  await expect(page).toHaveURL(/\/events\/layar-tancap$/);
+  await expect(page).toHaveURL(/\/dashboard\/events\/layar-tancap$/);
   await expect(main.getByText("Pemesanan tiket masih dibangun")).toBeVisible();
   await page.goto("/dashboard/profile");
   await main.getByLabel("Nama").fill("Sari Baru");
@@ -26,7 +26,7 @@ test("daftar dari sebuah event, ubah nama, keluar, lalu masuk lagi", async ({ pa
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  await openMenu(page);
+  await page.getByRole("button", { name: "Menu akun" }).click();
   await page.getByRole("button", { name: "Keluar" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/dashboard");
@@ -47,7 +47,6 @@ test("US-17: berpindah antara customer demo dan admin demo", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Halo, Customer Demo" })).toBeVisible();
   await page.getByRole("button", { name: "Coba sebagai admin" }).click();
   await expect(page.getByRole("heading", { name: "Ringkasan" })).toBeVisible();
-  await expect(page.getByText("Demo: pembayaran simulasi")).toBeVisible();
   await openMenu(page);
   await page.getByRole("link", { name: "Pengguna", exact: true }).click();
   await expect(page.getByRole("button", { name: "Tambah pengguna" })).toBeDisabled();

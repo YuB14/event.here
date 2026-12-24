@@ -11,7 +11,6 @@ import { palette } from "./ticket-geometry";
 
 type SceneProps = {
   category: string;
-  paused: boolean;
   visible: boolean;
   onReady: () => void;
 };
@@ -54,7 +53,7 @@ const foreground = [
   { x: -1.7, y: -1.15, color: palette.coral },
 ];
 
-function World({ category, paused }: Pick<SceneProps, "category" | "paused">) {
+function World({ category }: Pick<SceneProps, "category">) {
   const clock = useRef(0);
   const orbit = useRef<Group>(null);
   const front = useRef<Group>(null);
@@ -73,7 +72,7 @@ function World({ category, paused }: Pick<SceneProps, "category" | "paused">) {
 
   useFrame(({ camera }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
-    if (!paused) clock.current += delta;
+    clock.current += delta;
 
     const goal = (categoryModels[category] ?? categoryModels.Musik).view;
     const v = view.current;

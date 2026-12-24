@@ -136,7 +136,7 @@ export function createTextures(display: string, body: string) {
     c.fillRect(60, h - 124, 250, 68);
     c.fillStyle = palette.yellow;
     c.font = `700 32px ${body}`;
-    c.fillText("TIKET DEMO", 84, h - 77);
+    c.fillText("TIKET MASUK", 84, h - 77);
   });
 
   // Pola mirip QR, sengaja tidak bisa dipindai.

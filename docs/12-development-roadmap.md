@@ -51,10 +51,14 @@ flowchart LR
 
 ## M3. Landing page interaktif (M)
 
-- [ ] Bagian sedang berlangsung dan akan datang (US-01).
-- [ ] Animasi Motion serta adegan tiket 3D dengan gambar pengganti.
-- [ ] Tombol demo dan bagian "Tentang proyek".
-- [ ] Pemeriksaan anggaran performa dan reduced motion.
+- [x] Bagian sedang berlangsung dan akan datang (US-01).
+- [x] Animasi Motion serta adegan tiket 3D dengan gambar pengganti.
+- [x] Pemeriksaan anggaran performa dan reduced motion di simulasi ponsel.
+- [ ] Pemeriksaan di ponsel sungguhan setelah deployment.
+
+Tombol demo hanya ada di halaman login dan daftar, dan penjelasan proyek ditulis di README, bukan di landing page.
+
+Hasil simulasi 24 Desember 2026 (build produksi, CPU 4× lebih lambat, jaringan 1,6 Mbps, 4 kali ukur): LCP 1,1 sampai 1,6 detik, CLS 0, jeda sentuhan terlama 160 ms, dan kode 3D sekitar 230 KB.
 
 **Selesai jika:** target Web Vitals tercapai di ponsel kelas menengah.
 

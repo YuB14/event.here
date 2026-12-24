@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { ButtonLink, buttonClass } from "@/components/ui/button-link";
 import { Dialog, DialogButtons, useDialogRequest } from "@/components/ui/dialog";
 import { Field, FormMessage, TextArea } from "@/components/ui/field";
@@ -15,7 +15,9 @@ type StatusProps = {
 
 export function EventStatusActions({ event, ready, disabled }: StatusProps) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const pending = sending || refreshing;
   const [error, setError] = useState<string | null>(null);
   const [cancelRef, cancelRequest] = useDialogRequest();
   const [deleteRef, deleteRequest] = useDialogRequest();
@@ -23,11 +25,11 @@ export function EventStatusActions({ event, ready, disabled }: StatusProps) {
   const small = { size: "small", variant: "outline" } as const;
 
   async function change(action: "publish" | "unpublish") {
-    setPending(true);
+    setSending(true);
     const result = await callApi("PATCH", path, { action });
-    setPending(false);
+    setSending(false);
     setError(result.ok ? null : result.error.message);
-    router.refresh();
+    startRefresh(() => router.refresh());
   }
 
   async function cancel(submitEvent: FormEvent<HTMLFormElement>) {
@@ -38,7 +40,7 @@ export function EventStatusActions({ event, ready, disabled }: StatusProps) {
 
   async function remove(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault();
-    if (await deleteRequest.send("DELETE", path)) router.push("/admin/events");
+    await deleteRequest.send("DELETE", path, undefined, "/admin/events");
   }
 
   return (

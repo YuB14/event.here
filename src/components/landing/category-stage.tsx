@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { eventHref } from "@/features/events/links";
 import type { EventSummary } from "@/features/events/summary";
-import { PauseButton, useMotionControl } from "./motion-control";
 import { SceneBoundary, use3d } from "./scene-support";
 
 const CategoryScene = dynamic(() => import("./category-scene"), { ssr: false });
@@ -19,12 +18,12 @@ export function CategoryStage({ events }: { events: EventSummary[] }) {
   const [chosen, setChosen] = useState(false);
   const [ready, setReady] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const { paused } = useMotionControl();
   const show3d = use3d();
-  const near = useInView(sectionRef, { margin: "900px 0px", once: true });
+  // Jarak ini cukup kecil agar di ponsel adegannya tidak disiapkan bersamaan dengan hero.
+  const near = useInView(sectionRef, { margin: "300px 0px", once: true });
   const visible = useInView(sectionRef);
   const handleReady = useCallback(() => setReady(true), []);
-  const cycling = show3d && visible && !paused && !chosen;
+  const cycling = show3d && visible && !chosen;
   const count = categories.length;
 
   useEffect(() => {
@@ -58,14 +57,12 @@ export function CategoryStage({ events }: { events: EventSummary[] }) {
               <SceneBoundary onError={() => setReady(false)}>
                 <CategoryScene
                   category={category}
-                  paused={paused}
                   visible={visible}
                   onReady={handleReady}
                 />
               </SceneBoundary>
             </div>
           )}
-          {show3d && <PauseButton className="absolute right-0 bottom-0" />}
         </div>
         <div>
           <h2 id="category-title" className="text-[clamp(1.6rem,3.2vw,2.4rem)]">

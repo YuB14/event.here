@@ -11,7 +11,6 @@ import { palette } from "./ticket-geometry";
 type SceneProps = {
   images: string[];
   areaRef: RefObject<HTMLElement | null>;
-  paused: boolean;
   visible: boolean;
   onReady: () => void;
 };
@@ -71,7 +70,7 @@ function Posters({ textures, poster, radius }: { textures: Texture[]; poster: Po
   });
 }
 
-function Ring({ images, areaRef, paused, onReady }: Omit<SceneProps, "visible">) {
+function Ring({ images, areaRef, onReady }: Omit<SceneProps, "visible">) {
   const textures = useLoader(TextureLoader, images);
   const [poster] = useState(createPoster);
   const ring = useRef<Group>(null);
@@ -117,13 +116,11 @@ function Ring({ images, areaRef, paused, onReady }: Omit<SceneProps, "visible">)
     const delta = Math.min(rawDelta, 0.05);
     const scrolled = window.scrollY - m.scroll;
     m.scroll = window.scrollY;
-    if (!paused) {
-      m.time += delta;
-      // Menggulir halaman ikut mendorong putaran.
-      m.speed = MathUtils.clamp(m.speed + scrolled * 0.004, -6, 6);
-    }
+    m.time += delta;
+    // Menggulir halaman ikut mendorong putaran.
+    m.speed = MathUtils.clamp(m.speed + scrolled * 0.004, -6, 6);
     if (!m.dragging) {
-      m.speed = MathUtils.damp(m.speed, paused ? 0 : IDLE_SPEED, 2, delta);
+      m.speed = MathUtils.damp(m.speed, IDLE_SPEED, 2, delta);
       group.rotation.y += m.speed * delta;
     }
     group.children.forEach((child, index) => {

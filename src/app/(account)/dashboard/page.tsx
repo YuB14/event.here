@@ -28,7 +28,7 @@ export default async function DashboardPage() {
           <p className="mt-3 mb-6 max-w-[46ch]">
             Pemesanan masih dibangun. Setelah siap, tiketmu beserta QR untuk masuk tampil di sini.
           </p>
-          <ButtonLink href="/events" variant="yellow">
+          <ButtonLink href="/dashboard/events" variant="yellow">
             Cari event
           </ButtonLink>
         </div>
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
           <ul className="stagger grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
             {upcoming.slice(0, 3).map((event) => (
               <li key={event.slug}>
-                <EventCard event={event} />
+                <EventCard event={event} base="/dashboard/events" />
               </li>
             ))}
           </ul>

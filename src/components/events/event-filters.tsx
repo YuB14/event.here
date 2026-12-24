@@ -3,9 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import { SelectBox } from "@/components/ui/select-box";
+import type { EventsPath } from "@/features/events/links";
 import type { PublicFilter } from "@/features/events/schema";
 
 type EventFiltersProps = {
+  base: EventsPath;
   filter: PublicFilter;
   options: { categories: { name: string; slug: string }[]; cities: string[] };
   children: ReactNode;
@@ -14,8 +17,9 @@ type EventFiltersProps = {
 const control = "min-h-12 w-full min-w-0 rounded-control border-2 border-stage bg-white px-3 text-base text-stage scheme-light";
 
 /** Formulir GET biasa: tetap berfungsi tanpa JavaScript, dan filternya tersimpan di alamat. */
-export function EventFilters({ filter, options, children }: EventFiltersProps) {
+export function EventFilters({ base, filter, options, children }: EventFiltersProps) {
   const router = useRouter();
+  const inDashboard = base === "/dashboard/events";
   const formRef = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [pending, startTransition] = useTransition();
@@ -45,23 +49,23 @@ export function EventFilters({ filter, options, children }: EventFiltersProps) {
       for (const [key, value] of new FormData(formRef.current)) {
         if (typeof value === "string" && value) params.set(key, value);
       }
-      startTransition(() => router.replace(params.size ? `/events?${params}` : "/events", { scroll: false }));
+      startTransition(() => router.replace(params.size ? `${base}?${params}` : base, { scroll: false }));
     }, delay);
   }
 
   return (
     <>
-      <div data-brand className="bg-pink text-stage">
+      <div data-brand className={`bg-pink text-stage ${inDashboard ? "rounded-cover" : ""}`}>
         <form
           ref={formRef}
-          action="/events"
+          action={base}
           onSubmit={(event) => {
             event.preventDefault();
             apply();
           }}
-          className="shell py-10 md:py-14"
+          className={inDashboard ? "p-5 md:p-8" : "shell py-10 md:py-14"}
         >
-          <h1 className="text-[clamp(2.400rem,6vw,4.800rem)] font-black">Semua event</h1>
+          <h1 className={`font-black ${inDashboard ? "text-[clamp(2rem,4.200vw,3rem)]" : "text-[clamp(2.400rem,6vw,4.800rem)]"}`}>Semua event</h1>
           <div className="relative mt-6 max-w-2xl">
             <Icon name="search" className="pointer-events-none absolute top-4 left-4 size-6" />
             <input
@@ -99,21 +103,21 @@ export function EventFilters({ filter, options, children }: EventFiltersProps) {
           <div className="mt-5 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-4">
             <label className="grid min-w-0 gap-1 font-semibold">
               Kota
-              <select name="city" defaultValue={filter.city} onChange={() => apply()} className={control}>
+              <SelectBox name="city" defaultValue={filter.city} onChange={() => apply()} className={control}>
                 <option value="">Semua kota</option>
                 <option value="online">Online</option>
                 {options.cities.map((city) => (
                   <option key={city}>{city}</option>
                 ))}
-              </select>
+              </SelectBox>
             </label>
             <label className="grid min-w-0 gap-1 font-semibold">
               Harga
-              <select name="price" defaultValue={filter.price ?? ""} onChange={() => apply()} className={control}>
+              <SelectBox name="price" defaultValue={filter.price ?? ""} onChange={() => apply()} className={control}>
                 <option value="">Semua harga</option>
                 <option value="free">Gratis</option>
                 <option value="paid">Berbayar</option>
-              </select>
+              </SelectBox>
             </label>
             <label className="grid min-w-0 gap-1 font-semibold">
               Dari tanggal
@@ -131,7 +135,7 @@ export function EventFilters({ filter, options, children }: EventFiltersProps) {
           </noscript>
         </form>
       </div>
-      <div className={`shell mt-8 transition-opacity duration-200 ${pending ? "opacity-50" : ""}`} aria-busy={pending}>
+      <div className={`mt-8 transition-opacity duration-200 ${inDashboard ? "" : "shell"} ${pending ? "opacity-50" : ""}`} aria-busy={pending}>
         {children}
       </div>
     </>

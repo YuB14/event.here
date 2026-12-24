@@ -11,7 +11,7 @@ export function FlatTicket() {
         </p>
         <p className="mt-2 text-sm font-semibold">Amfiteater Bukit Utara</p>
         <p className="text-sm">16.00 WIB</p>
-        <p className="mt-5 text-sm font-semibold">Tiket demo</p>
+        <p className="mt-5 text-sm font-semibold">Tiket masuk</p>
       </div>
       <div className={styles.stub}>
         <Image src="/qr-contoh.svg" alt="" width={120} height={120} />

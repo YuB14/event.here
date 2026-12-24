@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { SelectBox } from "./select-box";
 
 const control =
   "min-h-12 w-full rounded-control border border-control bg-surface px-3 text-base transition-[border-color,box-shadow] duration-150 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_25%,transparent)] focus:outline-none disabled:bg-sunken disabled:text-muted aria-invalid:border-danger";
@@ -54,7 +55,7 @@ export function TextArea({ label, hint, errors, ...props }: Common & ComponentPr
 export function Select({ label, hint, errors, ...props }: Common & ComponentProps<"select">) {
   return (
     <Frame label={label} hint={hint} errors={errors}>
-      {(control) => <select {...control} {...props} />}
+      {(control) => <SelectBox {...control} {...props} />}
     </Frame>
   );
 }

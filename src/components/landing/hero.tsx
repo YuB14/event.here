@@ -5,7 +5,6 @@ import { useCallback, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { FlatTicket } from "./flat-ticket";
 import styles from "./landing.module.css";
-import { PauseButton, useMotionControl } from "./motion-control";
 import { SceneBoundary, use3d } from "./scene-support";
 
 const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
@@ -15,7 +14,6 @@ const title = ["Ada acara", "apa di", "kotamu?"];
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const { paused } = useMotionControl();
   const show3d = use3d();
   const [sceneReady, setSceneReady] = useState(false);
   const [torn, setTorn] = useState(false);
@@ -41,7 +39,6 @@ export function Hero() {
             <HeroScene
               heroRef={heroRef}
               stageRef={stageRef}
-              paused={paused}
               torn={torn}
               onReady={handleReady}
             />
@@ -78,14 +75,11 @@ export function Hero() {
           >
             <FlatTicket />
           </div>
-          <div className="absolute right-0 bottom-0 flex flex-wrap justify-end gap-2">
-            {ready && (
-              <button type="button" className="chip" onClick={() => setTorn(!torn)}>
-                {torn ? "Satukan lagi" : "Sobek tiketnya"}
-              </button>
-            )}
-            <PauseButton />
-          </div>
+          {ready && (
+            <button type="button" className="chip absolute right-0 bottom-0" onClick={() => setTorn(!torn)}>
+              {torn ? "Satukan lagi" : "Sobek tiketnya"}
+            </button>
+          )}
         </div>
       </div>
     </section>

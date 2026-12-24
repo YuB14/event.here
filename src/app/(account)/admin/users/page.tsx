@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { Pager } from "@/components/dashboard/pager";
 import { buttonClass } from "@/components/ui/button-link";
+import { SelectBox } from "@/components/ui/select-box";
 import { listUsers } from "@/features/users/queries";
 import { userFilterSchema } from "@/features/users/schema";
 import { CreateUser, ManageUser } from "@/features/users/user-dialogs";
@@ -32,11 +33,11 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
         )}
         <label className="grid gap-1.5">
           <span className="font-semibold">Peran</span>
-          <select name="role" defaultValue={filter.role ?? ""} className={input}>
+          <SelectBox name="role" defaultValue={filter.role ?? ""} className={input}>
             <option value="">Semua</option>
             <option value="CUSTOMER">Customer</option>
             <option value="ADMIN">Admin</option>
-          </select>
+          </SelectBox>
         </label>
         <button type="submit" className={buttonClass({ variant: "outline", size: "small" })}>
           Terapkan

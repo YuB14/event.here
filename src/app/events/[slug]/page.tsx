@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetailView } from "@/components/events/event-detail";
+import { TicketAction } from "@/components/events/ticket-action";
+import { DemoBar } from "@/components/site/demo-bar";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { ButtonLink } from "@/components/ui/button-link";
-import { ticketLoginHref } from "@/features/events/links";
-import { getPublicEvent, type EventDetail } from "@/features/events/queries";
-import { getPageUser } from "@/lib/session";
+import { getPublicEvent } from "@/features/events/queries";
 
 type Props = PageProps<"/events/[slug]">;
 
@@ -25,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function EventPage({ params }: Props) {
   return (
     <>
+      <DemoBar />
       <SiteHeader />
       <main id="konten" className="shell flex-1 py-6 pb-20 md:py-8">
         <Suspense fallback={<Loading />}>
@@ -45,20 +45,6 @@ async function Content({ params }: Pick<Props, "params">) {
         <TicketAction event={event} />
       </Suspense>
     </EventDetailView>
-  );
-}
-
-async function TicketAction({ event }: { event: EventDetail }) {
-  if (!event.tickets.some((ticket) => ticket.state === "AVAILABLE")) {
-    return <p className="font-semibold">Tidak ada tiket yang bisa diambil saat ini.</p>;
-  }
-  if (await getPageUser()) {
-    return <p className="font-semibold">Pemesanan tiket masih dibangun. Tiket belum bisa diambil.</p>;
-  }
-  return (
-    <ButtonLink href={ticketLoginHref(event.slug)} variant="dark" className="w-full">
-      Masuk untuk ambil tiket
-    </ButtonLink>
   );
 }
 

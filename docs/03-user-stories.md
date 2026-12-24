@@ -130,7 +130,7 @@ Sebagai admin, saya ingin melihat riwayat tindakan agar kesalahan bisa ditelusur
 ### US-16 Mengenali situs demo (FR-23)
 Sebagai pengunjung, saya ingin tahu bahwa ini demo agar tidak mengira event atau pembayarannya asli.
 
-- [ ] Label "Demo: pembayaran simulasi" tampil di semua halaman dan tidak bisa ditutup permanen.
+- [ ] Label "Demo: pembayaran simulasi" tampil di halaman event publik, login, dan daftar. Landing page tidak memuatnya, dan dashboard memakai pemberitahuan akun demo.
 - [ ] Peringatan "Jangan mengirim uang sungguhan" tampil tepat sebelum tombol bayar.
 - [ ] Tiket dan email memuat tulisan "DEMO".
 - [ ] Halaman event contoh memakai `noindex`, sehingga tidak muncul di mesin pencari sebagai event asli.
@@ -138,7 +138,7 @@ Sebagai pengunjung, saya ingin tahu bahwa ini demo agar tidak mengira event atau
 ### US-17 Mencoba tanpa mendaftar (FR-24)
 Sebagai perekrut, saya ingin langsung mencoba kedua sisi aplikasi agar bisa menilai dengan cepat.
 
-- [ ] Tombol "Coba sebagai customer" dan "Coba sebagai admin" ada di landing page dan halaman login.
+- [ ] Tombol "Coba sebagai customer" dan "Coba sebagai admin" ada di halaman login dan daftar.
 - [ ] Satu klik langsung masuk ke dashboard yang sesuai.
 - [ ] Dashboard customer demo sudah berisi satu tiket contoh.
 - [ ] Dua pengunjung mendapat akun customer yang berbeda.

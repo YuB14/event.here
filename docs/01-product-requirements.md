@@ -1,6 +1,6 @@
 # 01. Product Requirements Document (PRD)
 
-Status: draft v2, versi portofolio · Nama produk: belum ditentukan (sementara "Event Platform")
+Status: draft v2, versi portofolio · Nama produk: Event Here
 
 > **Proyek portofolio non-komersial.** Semua event adalah contoh dan semua pembayaran memakai Midtrans sandbox (mode uji coba tanpa uang sungguhan). Tidak ada tiket yang benar-benar dijual.
 
@@ -64,7 +64,7 @@ Prioritas: **P0** wajib dan dibagi ke Rilis 1 dan Rilis 2, **P1** menyusul setel
 | FR-15 | Dashboard admin: pendaftar, pendapatan, tingkat kehadiran | P0 |
 | FR-16 | Simulasi refund: admin menandai pesanan sudah direfund | P0 |
 | FR-17 | Audit log: catatan tindakan penting admin | P0 |
-| FR-23 | Label "Demo: pembayaran simulasi" di seluruh situs | P0 |
+| FR-23 | Label "Demo: pembayaran simulasi" di halaman event publik, login, dan daftar | P0 |
 | FR-24 | Tombol "Coba sebagai customer" dan "Coba sebagai admin" | P0 |
 | FR-25 | Event contoh dengan jadwal yang diperbarui otomatis | P0 |
 | FR-26 | README berisi tangkapan layar, diagram arsitektur, dan masalah teknis yang diselesaikan | P0 |
@@ -109,7 +109,7 @@ Pengembangan bisa dimulai tanpa jawaban ini.
 
 | No | Pertanyaan | Anggapan sementara |
 | --- | --- | --- |
-| Q1 | Nama produk dan logo? | "Event Platform" dengan alamat gratis `.vercel.app` |
+| Q1 | Nama produk dan logo? | "Event Here" dengan lambang tiket berbentuk pin peta, dan alamat gratis `.vercel.app` |
 | Q2 | Apakah ada event online? | Didukung: lokasi dapat berupa tautan yang hanya terlihat pemilik tiket |
 | Q3 | Apakah akan membeli domain? | Tidak; fitur email dimatikan di versi online |
 

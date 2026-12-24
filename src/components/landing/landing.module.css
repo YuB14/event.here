@@ -76,12 +76,6 @@
   }
 }
 
-[data-paused="true"] .pulse,
-[data-paused="true"] .tape,
-[data-paused="true"] .beam {
-  animation-play-state: paused;
-}
-
 /* Tiket datar */
 .ticket {
   display: flex;

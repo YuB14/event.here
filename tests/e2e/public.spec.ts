@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/events", "/events/layar-tancap", "/login", "/register"]) {
+test("landing page tampil tanpa pita demo", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByText("Demo: pembayaran simulasi")).toHaveCount(0);
+});
+
+for (const path of ["/events", "/events/layar-tancap", "/login", "/register"]) {
   test(`T-66: label demo tampil di ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByText("Demo: pembayaran simulasi")).toBeVisible();
@@ -18,7 +24,7 @@ test("filter kategori, buka event, lalu diarahkan ke login", async ({ page }) =>
   await upcoming.getByRole("link", { name: "Layar Tancap Akhir Pekan" }).click();
   await expect(page).toHaveURL(/\/events\/layar-tancap$/);
   await page.getByRole("link", { name: "Masuk untuk ambil tiket" }).click();
-  await expect(page).toHaveURL(/\/login\?next=%2Fevents%2Flayar-tancap$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard%2Fevents%2Flayar-tancap$/);
   await expect(page.getByText("Event pilihanmu: Layar Tancap Akhir Pekan")).toBeVisible();
 });
 

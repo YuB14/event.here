@@ -29,7 +29,6 @@ import {
 type SceneProps = {
   heroRef: RefObject<HTMLElement | null>;
   stageRef: RefObject<HTMLElement | null>;
-  paused: boolean;
   torn: boolean;
   onReady: () => void;
 };
@@ -83,7 +82,7 @@ function TicketPiece({ piece, front, back }: { piece: Piece; front: Texture; bac
   );
 }
 
-function Ticket({ textures, heroRef, stageRef, paused, torn }: Omit<SceneProps, "onReady"> & { textures: Textures }) {
+function Ticket({ textures, heroRef, stageRef, torn }: Omit<SceneProps, "onReady"> & { textures: Textures }) {
   const [small] = useState(() => window.innerWidth < 860);
   const [pieces] = useState(() => ({
     body: createPiece(BODY_WIDTH, "right"),
@@ -121,7 +120,7 @@ function Ticket({ textures, heroRef, stageRef, paused, torn }: Omit<SceneProps, 
 
     const delta = Math.min(rawDelta, 0.05);
     const m = motion.current;
-    if (!paused) m.time += delta;
+    m.time += delta;
     const { time } = m;
 
     // Tempatkan tiket tepat di atas elemen panggung pada tata letak HTML.

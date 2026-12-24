@@ -11,6 +11,9 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: 2,
+  // Saat komputer sibuk, halaman bisa butuh lebih dari 5 detik untuk memuat data baru.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,

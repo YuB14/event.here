@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/ui/icon";
 import { callAuth, leaveTo } from "@/lib/api-client";
 
 export function SignOutButton() {
@@ -17,8 +18,9 @@ export function SignOutButton() {
       type="button"
       onClick={signOut}
       disabled={state === "pending"}
-      className="min-h-11 cursor-pointer rounded-lg px-2 sm:px-3 hover:bg-sunken"
+      className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left hover:bg-sunken"
     >
+      <Icon name="exit" />
       {state === "failed" ? "Gagal keluar, coba lagi" : "Keluar"}
     </button>
   );

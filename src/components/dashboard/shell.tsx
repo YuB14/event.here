@@ -1,44 +1,35 @@
 import { Suspense, type ReactNode } from "react";
 import { DemoButton } from "@/components/account/demo-button";
 import { requirePageUser } from "@/lib/session";
-import { DashboardNav } from "./nav";
+import { Sidebar } from "./nav";
+import { Topbar } from "./topbar";
 
 /** Kerangka halaman setelah login. Setiap halaman tetap memeriksa aksesnya sendiri. */
 export function DashboardShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col lg:flex-row">
-      <Suspense fallback={<div className="h-15 bg-stage lg:h-auto lg:w-62" />}>
-        <Navigation />
+    <div className="flex flex-1">
+      <Suspense fallback={<div className="hidden w-64 flex-none bg-plum lg:block" />}>
+        <Navigation part="sidebar" />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
+        <Suspense fallback={<div className="h-16 bg-yellow" />}>
+          <Navigation part="topbar" />
+        </Suspense>
         <Suspense>
           <DemoNotice />
         </Suspense>
         <main id="konten" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 md:px-8 md:py-10">
-          <Suspense fallback={<LoadingPage />}>{children}</Suspense>
+          {children}
         </main>
       </div>
     </div>
   );
 }
 
-function LoadingPage() {
-  return (
-    <div role="status">
-      <span className="sr-only">Memuat…</span>
-      <div className="skeleton h-12 w-60" />
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
-        <div className="skeleton h-56" />
-        <div className="skeleton h-56" />
-      </div>
-      <div className="skeleton mt-5 h-72" />
-    </div>
-  );
-}
-
-async function Navigation() {
+async function Navigation({ part }: { part: "sidebar" | "topbar" }) {
   const user = await requirePageUser();
-  return <DashboardNav user={{ name: user.name, isAdmin: user.role === "ADMIN" }} />;
+  const isAdmin = user.role === "ADMIN";
+  return part === "sidebar" ? <Sidebar isAdmin={isAdmin} /> : <Topbar user={{ name: user.name, email: user.email, isAdmin }} />;
 }
 
 async function DemoNotice() {

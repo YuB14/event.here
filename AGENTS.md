@@ -29,7 +29,7 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/lib/`: `db.ts` (`getDb()`), `env.ts` (`getEnv()`). Never read a secret from `process.env` elsewhere.
 - `src/lib/session.ts`: `requireUser()`, `requireAdmin()` (read), `requireAdminWrite()` (change; rejects the demo admin), and `requirePage*()` for pages. `proxy.ts` only redirects early; it is not a security check.
 - `src/lib/api.ts`: wrap every route handler of ours in `route()` and parse bodies with `readBody()`.
-- `src/app/(account)/`: every page behind login; the shell is `src/components/dashboard/shell.tsx`.
+- `src/app/(account)/`: every page behind login; the shell is `src/components/dashboard/shell.tsx`. Every folder with a `page.tsx` needs its own `loading.tsx`; one in a parent folder does not cover it.
 - `src/features/<name>/`: `service.ts` (rules and writes), `queries.ts` (reads), `schema.ts` (Zod). Changes go through `/api` route handlers, not Server Actions. Record admin changes with `src/features/audit/log.ts` in the same transaction, and call `expireEvents()` after changing events.
 - `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.
 - `tests/`: integration and browser tests. Unit tests sit next to the code as `*.test.ts`.

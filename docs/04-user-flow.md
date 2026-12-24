@@ -24,13 +24,13 @@ Diagram memakai Mermaid, yang tampil otomatis di GitHub. Di VS Code, pasang ekst
 | Pesanan dan refund | `/admin/orders`, `/admin/refunds` | Admin |
 | Kategori dan audit | `/admin/categories`, `/admin/audit-logs` | Admin |
 
-Landing page dan `/login` juga memuat tombol masuk demo. Setelah login, admin diarahkan ke `/admin` dan customer ke halaman asal atau `/dashboard`. Customer yang membuka `/admin` mendapat halaman 404.
+`/login` dan `/register` juga memuat tombol masuk demo. Setelah login, admin diarahkan ke `/admin` dan customer ke halaman asal atau `/dashboard`. Customer yang membuka `/admin` mendapat halaman 404.
 
 ## 2. Masuk sebagai demo
 
 ```mermaid
 flowchart TD
-    A[Landing page atau login] --> B{Pilih peran demo}
+    A[Login atau daftar] --> B{Pilih peran demo}
     B -- Coba sebagai customer --> C[Buat akun demo sementara dan tiket contoh]
     C --> D[Dashboard customer]
     D --> E[Daftar event, bayar simulasi, lihat QR]

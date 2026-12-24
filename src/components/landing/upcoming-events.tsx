@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, MotionConfig, preloadFeatures } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { memo, useDeferredValue, useEffect, useState } from "react";
 import { EventCard } from "@/components/events/event-card";
 import type { EventSummary } from "@/features/events/summary";
 import { Reveal } from "./reveal";
@@ -19,7 +19,8 @@ export function UpcomingEvents({ events }: { events: EventSummary[] }) {
   }, []);
 
   const categories = [ALL, ...new Set(events.map((event) => event.category))];
-  const shown = events.filter((event) => category === ALL || event.category === category);
+  // Tombol berubah lebih dulu, daftar kartu yang lebih berat menyusul.
+  const listed = useDeferredValue(category);
 
   return (
     <section id="akan-datang" className="py-14 md:py-24" aria-labelledby="upcoming-title">
@@ -49,29 +50,7 @@ export function UpcomingEvents({ events }: { events: EventSummary[] }) {
                 </button>
               ))}
             </div>
-            <p role="status" className="sr-only">
-              {shown.length} event ditampilkan
-            </p>
-            <ul className="relative grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              <AnimatePresence initial={false} mode="popLayout">
-                {shown.map((event, index) => (
-                  <motion.li
-                    key={event.slug}
-                    layout
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94 }}
-                    transition={{ duration: 0.3, ease }}
-                  >
-                    <Reveal delay={(index % 3) * 0.06} className="h-full">
-                      <TiltCard className="h-full">
-                        <EventCard event={event} />
-                      </TiltCard>
-                    </Reveal>
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
+            <EventGrid events={events} category={listed} />
             <Link href="/events" className="mt-10 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
               Cari di semua event
             </Link>
@@ -81,3 +60,34 @@ export function UpcomingEvents({ events }: { events: EventSummary[] }) {
     </section>
   );
 }
+
+const EventGrid = memo(function EventGrid({ events, category }: { events: EventSummary[]; category: string }) {
+  const shown = events.filter((event) => category === ALL || event.category === category);
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {shown.length} event ditampilkan
+      </p>
+      <ul className="relative grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence initial={false} mode="popLayout">
+          {shown.map((event, index) => (
+            <motion.li
+              key={event.slug}
+              layout
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.3, ease }}
+            >
+              <Reveal delay={(index % 3) * 0.06} className="h-full">
+                <TiltCard className="h-full">
+                  <EventCard event={event} />
+                </TiltCard>
+              </Reveal>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ul>
+    </>
+  );
+});

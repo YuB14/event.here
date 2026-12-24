@@ -90,7 +90,7 @@ Midtrans ditiru di tes otomatis agar stabil. Alur sandbox yang asli diuji manual
 | T-63 | Tugas harian dijalankan dua kali | Hasil sama, tidak ada event ganda |
 | T-64 | Simulasi 60 hari dengan tugas harian | Selalu ada ≥ 1 event berlangsung dan ≥ 3 akan datang |
 | T-65 | Pembersihan demo | Akun biasa, admin demo, dan event pemilik tidak berubah; kuota tepat |
-| T-66 | Membuka semua halaman publik dan dashboard | Label demo tampil |
+| T-66 | Membuka halaman event publik, login, dan daftar | Label demo tampil |
 | T-67 | `EMAIL_ENABLED=false` | Pendaftaran berjalan dan tiket ada di dashboard |
 
 T-60 mendaftar semua endpoint admin secara otomatis. Endpoint baru yang lupa memakai `requireAdminWrite()` harus membuat tes gagal.

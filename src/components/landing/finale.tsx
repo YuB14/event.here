@@ -4,9 +4,7 @@ import { useInView } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
-import { DemoButton } from "@/components/account/demo-button";
 import type { EventSummary } from "@/features/events/summary";
-import { PauseButton, useMotionControl } from "./motion-control";
 import { SceneBoundary, use3d } from "./scene-support";
 
 const PosterScene = dynamic(() => import("./poster-scene"), { ssr: false });
@@ -15,7 +13,6 @@ export function Finale({ events }: { events: EventSummary[] }) {
   const areaRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [images] = useState(() => events.map((event) => event.image));
-  const { paused } = useMotionControl();
   const show3d = use3d();
   const near = useInView(areaRef, { margin: "900px 0px", once: true });
   const visible = useInView(areaRef);
@@ -56,7 +53,6 @@ export function Finale({ events }: { events: EventSummary[] }) {
               <PosterScene
                 images={images}
                 areaRef={areaRef}
-                paused={paused}
                 visible={visible}
                 onReady={handleReady}
               />
@@ -64,22 +60,7 @@ export function Finale({ events }: { events: EventSummary[] }) {
           </div>
         )}
       </div>
-      <div className="shell grid justify-items-center gap-6 text-center">
-        {live && (
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <p className="text-sm">Geser untuk memutar poster.</p>
-            <PauseButton className="border border-white/40" />
-          </div>
-        )}
-        <p className="max-w-[62ch]">
-          Ini proyek portofolio, jadi semua event di sini fiktif. Langsung
-          coba tanpa mendaftar; pemesanan tiket masih dibangun.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <DemoButton role="customer" variant="yellow" />
-          <DemoButton role="admin" variant="outline" />
-        </div>
-      </div>
+      <p className="shell min-h-5 text-center text-sm">{live && "Geser untuk memutar poster."}</p>
     </section>
   );
 }

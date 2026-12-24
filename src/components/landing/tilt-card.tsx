@@ -2,7 +2,7 @@
 
 import { motion, useSpring } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
-import { useReducedMotionPreference } from "./motion-control";
+import { useReducedMotionPreference } from "./reduced-motion";
 
 const spring = { stiffness: 260, damping: 24 };
 

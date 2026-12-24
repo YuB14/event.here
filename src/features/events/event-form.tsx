@@ -139,7 +139,7 @@ export function EventForm({ eventId, initial, categories, now, locked = false }:
         </fieldset>
       </form>
 
-      <aside aria-label="Pratinjau kartu" className="lg:sticky lg:top-8">
+      <aside aria-label="Pratinjau kartu" className="lg:sticky lg:top-24">
         <p className="mb-3 font-semibold">Pratinjau kartu</p>
         <CardPreview values={values} categories={categories} now={now} />
       </aside>
