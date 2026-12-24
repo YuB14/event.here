@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
+import { getPageUser } from "@/lib/session";
 
 export function SiteHeader() {
   return (
@@ -17,16 +19,33 @@ export function SiteHeader() {
         >
           Event
         </Link>
-        <Link
-          href="/login"
-          className="flex min-h-11 items-center rounded-lg px-3 hover:bg-sunken"
-        >
-          Masuk
-        </Link>
-        <ButtonLink href="/register" size="small">
-          Daftar
-        </ButtonLink>
+        <Suspense fallback={<GuestLinks />}>
+          <AccountLinks />
+        </Suspense>
       </div>
     </header>
+  );
+}
+
+async function AccountLinks() {
+  const user = await getPageUser();
+  if (!user) return <GuestLinks />;
+  return (
+    <ButtonLink href={user.role === "ADMIN" ? "/admin" : "/dashboard"} size="small">
+      Dashboard
+    </ButtonLink>
+  );
+}
+
+function GuestLinks() {
+  return (
+    <>
+      <Link href="/login" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-sunken">
+        Masuk
+      </Link>
+      <ButtonLink href="/register" size="small">
+        Daftar
+      </ButtonLink>
+    </>
   );
 }

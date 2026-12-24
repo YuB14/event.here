@@ -34,6 +34,7 @@ Route handler mengembalikan `{ "data": ... }` jika berhasil dan `{ "error": { "c
 | `FORBIDDEN` | 403 | Tidak punya akses |
 | `DEMO_READ_ONLY` | 403 | Admin demo mencoba mengubah data |
 | `NOT_FOUND` | 404 | Tidak ada, atau milik orang lain |
+| `EMAIL_TAKEN` | 409 | Email sudah terdaftar |
 | `SOLD_OUT` | 409 | Kuota tidak cukup |
 | `SALES_CLOSED` | 409 | Di luar masa penjualan |
 | `LIMIT_EXCEEDED` | 409 | Melebihi batas per orang |
@@ -46,12 +47,7 @@ Route handler mengembalikan `{ "data": ... }` jika berhasil dan `{ "error": { "c
 
 ### Demo
 
-| Action | Input | Hasil |
-| --- | --- | --- |
-| `startCustomerDemo` | Tidak ada | Sesi customer demo; memakai yang masih aktif jika ada |
-| `startAdminDemo` | Tidak ada | Sesi admin demo |
-
-Keduanya dibatasi per IP. Kata sandi akun demo tidak pernah dikirim ke browser.
+Masuk demo adalah endpoint Better Auth, lihat bagian 3. Dibatasi per IP, dan akun demo tidak punya password.
 
 ### Customer
 
@@ -60,7 +56,6 @@ Keduanya dibatasi per IP. Kata sandi akun demo tidak pernah dikirim ke browser.
 | `createOrder` | `eventId`, `items`, `idempotencyKey` | `orderNumber`, `status` |
 | `getPaymentToken` | `orderNumber` | `snapToken` |
 | `cancelOrder` | `orderNumber` | `status` |
-| `updateProfile` | `name` | `name` |
 
 `createOrder`:
 
@@ -106,9 +101,19 @@ Semua action di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ONLY
 
 ## 3. Route handlers
 
+Arti method: `GET` membaca, `POST` membuat, `PUT` mengganti seluruh data, `PATCH` mengubah sebagian, `DELETE` menghapus. Semua route handler buatan sendiri dibungkus `route()` di `src/lib/api.ts`, yang memeriksa header `Origin` dan menyeragamkan jawaban. `DELETE` yang berhasil menjawab 204 tanpa isi.
+
 | Method dan path | Akses | Fungsi |
 | --- | --- | --- |
-| `GET, POST /api/auth/[...all]` | Publik | Ditangani Better Auth |
+| `GET, POST /api/auth/[...all]` | Publik | Ditangani Better Auth, termasuk `POST /api/auth/demo/customer` dan `/demo/admin` |
+| `GET /api/me` | Login | Profil sendiri |
+| `PATCH /api/me` | Login, bukan demo | Ubah nama |
+| `DELETE /api/me` | Customer, bukan demo | Hapus akun sendiri; wajib mengirim `password` |
+| `GET /api/admin/users` | Admin | Daftar pengguna: `q`, `role`, `page`. Disamarkan untuk admin demo |
+| `POST /api/admin/users` | Admin, bukan demo | Tambah pengguna: `name`, `email`, `password`, `role` |
+| `GET /api/admin/users/[id]` | Admin | Satu pengguna |
+| `PUT /api/admin/users/[id]` | Admin, bukan demo | Ganti `name` dan `role` |
+| `DELETE /api/admin/users/[id]` | Admin, bukan demo | Hapus pengguna |
 | `POST /api/webhooks/midtrans` | Signature | Notifikasi pembayaran |
 | `POST /api/admin/check-ins` | Admin, bukan demo | Check-in tiket |
 | `POST /api/admin/uploads` | Admin, bukan demo | Izin unggah gambar ke Vercel Blob |

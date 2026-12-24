@@ -14,3 +14,10 @@ export async function getPublicEvents() {
     upcoming: events.filter((event) => !event.isLive),
   };
 }
+
+/** Event yang dipilih sebelum login, dari alamat `/events/<slug>`. */
+export async function ticketEvent(path: unknown) {
+  if (typeof path !== "string") return undefined;
+  const { live, upcoming } = await getPublicEvents();
+  return [...live, ...upcoming].find(({ slug }) => path === `/events/${slug}`);
+}

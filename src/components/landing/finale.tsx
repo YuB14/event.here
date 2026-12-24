@@ -4,7 +4,7 @@ import { useInView } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
-import { ButtonLink } from "@/components/ui/button-link";
+import { DemoButton } from "@/components/account/demo-button";
 import type { EventSummary } from "@/features/events/sample-events";
 import { PauseButton, useMotionControl } from "./motion-control";
 import { SceneBoundary, use3d } from "./scene-support";
@@ -72,16 +72,12 @@ export function Finale({ events }: { events: EventSummary[] }) {
           </div>
         )}
         <p className="max-w-[62ch]">
-          Ini proyek portofolio, jadi semua event di sini fiktif. Login,
-          pendaftaran, dan tiket QR sedang dibangun.
+          Ini proyek portofolio, jadi semua event di sini fiktif. Langsung
+          coba tanpa mendaftar; pemesanan tiket masih dibangun.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/register" variant="yellow">
-            Buat akun
-          </ButtonLink>
-          <ButtonLink href="/login" variant="outline">
-            Masuk
-          </ButtonLink>
+          <DemoButton role="customer" variant="yellow" />
+          <DemoButton role="admin" variant="outline" />
         </div>
       </div>
     </section>

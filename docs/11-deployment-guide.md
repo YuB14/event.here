@@ -28,7 +28,7 @@ Preview tidak boleh terhubung ke database demo yang online.
 | `DIRECT_DATABASE_URL` | Ya | M0 | Koneksi langsung untuk migrasi |
 | `TEST_DATABASE_URL` | Ya | M0 | Database terpisah khusus tes integrasi, hanya lokal dan CI |
 | `BETTER_AUTH_SECRET` | Ya | M1 | Acak, minimal 32 byte |
-| `BETTER_AUTH_URL` | Tidak | M1 | URL aplikasi |
+| `BETTER_AUTH_URL` | Tidak | M1 | URL aplikasi. Boleh kosong: otomatis di Vercel, `localhost:3000` di laptop |
 | `BLOB_READ_WRITE_TOKEN` | Ya | M2 | Dari Vercel Blob |
 | `CRON_SECRET` | Ya | M2 | Acak, minimal 16 karakter |
 | `TICKET_QR_SECRET` | Ya | M4 | Acak, minimal 32 byte |
@@ -69,8 +69,8 @@ Webhook Midtrans tidak bisa dikirim ke `localhost`. Gunakan tunnel HTTPS (alamat
 3. Atur Node.js ke versi 24 di pengaturan proyek.
 4. Isi environment variables untuk Preview dan Production.
 5. Jalankan migrasi dan seed ke database demo, lalu deploy.
-6. Isi `BETTER_AUTH_URL` dengan alamat `.vercel.app` yang tetap, lalu deploy ulang.
-7. Buat akun admin pemilik dengan skrip. Jangan memakai kata sandi yang sama dengan layanan lain.
+6. Isi `BETTER_AUTH_URL` hanya jika alamat otomatis dari Vercel tidak cocok, lalu deploy ulang.
+7. Buat akun di `/register`, lalu jadikan admin dengan `npm run admin:grant -- email@kamu.com`. Jangan memakai kata sandi yang sama dengan layanan lain.
 8. Mulai M6: di Dashboard Midtrans mode Sandbox, atur Notification URL ke `https://<alamat>/api/webhooks/midtrans`.
 9. Lakukan pemeriksaan di bagian 8.
 

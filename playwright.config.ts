@@ -1,16 +1,19 @@
 import { defineConfig, devices } from "@playwright/test";
+import { testEnv } from "./tests/test-env";
 
 const port = 3100;
+const baseURL = `http://localhost:${port}`;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/migrate.ts",
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: 2,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL,
     // Adegan 3D dilewati agar tes stabil di mesin tanpa kartu grafis.
     contextOptions: { reducedMotion: "reduce" },
     trace: "retain-on-failure",
@@ -22,7 +25,8 @@ export default defineConfig({
   // Menguji hasil build, jadi jalankan `npm run build` lebih dulu.
   webServer: {
     command: `npm run start -- -p ${port}`,
-    url: `http://localhost:${port}`,
+    url: baseURL,
+    env: { ...testEnv(), BETTER_AUTH_URL: baseURL },
     reuseExistingServer: false,
   },
 });

@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4. Use npm; the lockfile is `package-lock.json`.
 
-Only the landing page is built. It shows sample events from `src/features/events/sample-events.ts`, and `/login` and `/register` are placeholders. PostgreSQL is wired up through Prisma 7, but the schema has no models yet, and there is no auth. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
+The landing page and accounts (Better Auth: register, login, one-click demo, `/dashboard`, `/admin/users`) are built. Events still come from `src/features/events/sample-events.ts`, not the database; tickets and payments do not exist yet. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
 
 ## Commands
 
@@ -13,8 +13,9 @@ Only the landing page is built. It shows sample events from `src/features/events
 | Type check | `npm run typecheck` |
 | Unit tests | `npm test` |
 | Integration tests (needs `TEST_DATABASE_URL`) | `npm run test:integration` |
-| Browser tests (run the build first) | `npm run test:e2e` |
+| Browser tests (needs `TEST_DATABASE_URL`; run the build first) | `npm run test:e2e` |
 | Create and apply a migration | `npm run db:migrate` |
+| Make a registered account an admin | `npm run admin:grant -- <email>` |
 | Production build | `npm run build` |
 
 Before calling a code change done, run lint, the type check, and the unit tests. Also run the build when you change routing, caching, or config. Report any failure with its output.
@@ -24,6 +25,8 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/app/`: routes, layouts, and route handlers. There is no root-level `app/` folder, even though `README.md` mentions one.
 - `src/app/globals.css`: Tailwind import and theme tokens.
 - `src/lib/`: `db.ts` (`getDb()`), `env.ts` (`getEnv()`). Never read a secret from `process.env` elsewhere.
+- `src/lib/session.ts`: `requireUser()`, `requireAdmin()` (read), `requireAdminWrite()` (change; rejects the demo admin), and `requirePage*()` for pages. `proxy.ts` only redirects early; it is not a security check.
+- `src/lib/api.ts`: wrap every route handler of ours in `route()` and parse bodies with `readBody()`.
 - `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.
 - `tests/`: integration and browser tests. Unit tests sit next to the code as `*.test.ts`.
 - `public/`: static files, served from `/`.

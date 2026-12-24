@@ -25,17 +25,17 @@ flowchart LR
 - [ ] Token desain, komponen UI dasar, metadata dan `lang="id"`.
 - [x] Label demo di layout utama (US-16).
 - [x] CI di GitHub Actions.
-- [ ] Deployment di Vercel.
+- [x] Deployment di Vercel.
 - [x] Perbarui `AGENTS.md` sesuai teknologi baru.
 
 **Selesai jika:** aplikasi kosong ter-deploy, terhubung ke database, CI lolos, dan T-66 lolos.
 
 ## M1. Akun, hak akses, dan demo (M)
 
-- [ ] Daftar dan login (US-04).
-- [ ] Role, `requireUser()`, `requireAdmin()`, `requireAdminWrite()`, kerangka `/dashboard` dan `/admin`.
-- [ ] Tombol customer demo dan admin demo (US-17). Tiket contoh menyusul di M4.
-- [ ] Skrip admin pemilik serta rate limit login dan demo.
+- [x] Daftar dan login (US-04).
+- [x] Role, `requireUser()`, `requireAdmin()`, `requireAdminWrite()`, kerangka `/dashboard` dan `/admin`.
+- [x] Tombol customer demo dan admin demo (US-17). Tiket contoh menyusul di M4.
+- [x] Skrip admin pemilik serta rate limit login dan demo.
 
 **Selesai jika:** T-41, T-42, dan T-62 lolos, serta kerangka tes T-60 sudah berjalan di CI.
 

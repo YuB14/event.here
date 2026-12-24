@@ -1,21 +1,36 @@
 import "server-only";
 import { z } from "zod";
 
-const postgresUrl = z
+type Source = Record<string, string | undefined>;
+
+const required = z
   .string({ error: "belum diisi" })
-  .min(1, { error: "belum diisi", abort: true })
-  .regex(/^postgres(ql)?:\/\/\S+$/, "harus diawali postgresql://");
+  .min(1, { error: "belum diisi", abort: true });
 
 /** Tambahkan variabel di sini, di .env.example, dan di docs/11 pada tahap yang memakainya. */
 const envSchema = z.object({
-  DATABASE_URL: postgresUrl,
+  DATABASE_URL: required.regex(/^postgres(ql)?:\/\/\S+$/, "harus diawali postgresql://"),
+  BETTER_AUTH_SECRET: required.min(32, "minimal 32 karakter"),
+  BETTER_AUTH_URL: z.url({ protocol: /^https?$/, error: "harus berupa alamat http(s)" }),
 });
 
 type Env = z.infer<typeof envSchema>;
 
+/** Vercel sudah memberi tahu alamatnya sendiri, jadi BETTER_AUTH_URL boleh kosong di sana. */
+function defaultUrl(source: Source) {
+  const host =
+    source.VERCEL_ENV === "production"
+      ? source.VERCEL_PROJECT_PRODUCTION_URL
+      : (source.VERCEL_BRANCH_URL ?? source.VERCEL_URL);
+  return host ? `https://${host}` : "http://localhost:3000";
+}
+
 /** Pesan hanya memuat nama variabel, tidak pernah nilainya. */
-export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+export function parseEnv(source: Source): Env {
+  const result = envSchema.safeParse({
+    ...source,
+    BETTER_AUTH_URL: source.BETTER_AUTH_URL || defaultUrl(source),
+  });
   if (result.success) return result.data;
   const problems = result.error.issues.map((issue) => `- ${issue.path.join(".")} ${issue.message}`);
   throw new Error(`Environment variables bermasalah:\n${problems.join("\n")}\nLihat .env.example.`);

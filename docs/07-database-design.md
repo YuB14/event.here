@@ -105,6 +105,9 @@ Semua tabel memiliki `created_at`; tabel yang bisa berubah juga memiliki `update
 ### Akun
 `users`, `sessions`, `accounts`, dan `verifications` mengikuti skema Better Auth. Buat dengan CLI Better Auth, jangan ditulis dari ingatan. Tambahan kita `users.role` (bawaan `CUSTOMER`) dan `users.is_demo` (bawaan `false`). Keduanya tidak boleh diisi dari input pendaftaran.
 
+### `rate_limits`
+`key` (unik), `count`, `last_request`. Penghitung percobaan untuk Better Auth dan `limitRate()`.
+
 ### `categories`
 `id`, `name` (unik), `slug` (unik).
 

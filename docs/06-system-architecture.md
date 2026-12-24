@@ -148,7 +148,7 @@ Jika `EMAIL_ENABLED=true`, email dicatat di tabel `email_messages` dalam transak
 
 ### Mode demo
 
-- **Customer demo:** server membuat pengguna `is_demo` baru dengan alamat `@example.com`, sesi, dan satu tiket contoh. Cara membuat sesi dipilih di M1 berdasarkan kemampuan Better Auth, tanpa membuat mekanisme sesi sendiri.
+- **Customer demo:** server membuat pengguna `is_demo` baru dengan alamat `@demo.example.com`, sesi, dan satu tiket contoh (M4). Dibuat lewat plugin Better Auth di `src/lib/auth-demo.ts`.
 - **Admin demo:** satu akun `ADMIN` dengan `is_demo`. `requireAdmin()` mengizinkan membaca, sedangkan `requireAdminWrite()` menolak akun demo. Semua perubahan wajib memakai yang kedua.
 - **Penyamaran:** `queries.ts` menyamarkan nama dan email sebelum data meninggalkan server, misalnya `S***` dan `s***@example.com`.
 - **Event contoh:** didefinisikan di satu file sebagai jadwal relatif, misalnya "mulai 3 hari lagi pukul 19.00". Event dikenali dari `is_sample` dan `slug`.

@@ -22,7 +22,10 @@ export default defineConfig({
         test: {
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
+          globalSetup: ["tests/migrate.ts"],
           setupFiles: ["tests/integration/setup.ts"],
+          // Semua berkas memakai satu database.
+          fileParallelism: false,
         },
       },
     ],
