@@ -36,7 +36,7 @@ Versi dicek di npm pada 24 Desember 2026.
 | Pembayaran | Midtrans Snap sandbox | Halaman pembayaran simulasi dari Midtrans |
 | Gambar | Vercel Blob | Unggah langsung dari browser |
 | Email | Resend atau setara, opsional | Diatur lewat `EMAIL_ENABLED`; bawaannya mati |
-| QR | `qrcode` | Pustaka pemindai dipilih di M5 setelah diuji di ponsel |
+| QR | Kode sendiri di `src/features/tickets/qr-matrix.ts` | Isi tiket selalu seukuran, jadi satu ukuran QR cukup tanpa dependensi. Pustaka pemindai dipilih di M5 setelah diuji di ponsel |
 | Tes | Vitest, Playwright | Vitest 5 memerlukan `@types/node` ≥ 22; proyek masih memakai versi 20 |
 
 ORM adalah penghubung antara kode TypeScript dan tabel database. Connection pooling berarti berbagi koneksi database agar banyak permintaan tidak menghabiskannya.
@@ -87,10 +87,11 @@ Aturan:
 
 Dalam satu transaksi database (semua berhasil atau semua batal):
 
-1. Urutkan jenis tiket berdasarkan ID agar dua transaksi tidak saling mengunci (*deadlock*).
-2. Tambah `reserved_count` dengan satu perintah `UPDATE` bersyarat. Jika tidak ada baris berubah, tiket habis atau tidak dijual.
-3. Periksa batas per orang. Baris jenis tiket masih terkunci, sehingga pemeriksaan ini aman dari permintaan bersamaan.
-4. Simpan pesanan beserta harga saat itu. Jika gratis, terbitkan tiket.
+1. Kunci baris pengguna, lalu cari pesanan dengan `idempotencyKey` yang sama. Pesanan dari satu orang diproses bergiliran, sehingga kiriman ganda mendapat pesanan yang sama.
+2. Kunci event agar tidak ditarik atau dibatalkan di tengah proses, lalu periksa masa penjualan, batas per orang, dan sisa kuota. Yang jelas ditolak berhenti di sini, sebelum mengunci jenis tiket.
+3. Urutkan jenis tiket berdasarkan ID agar dua transaksi tidak saling mengunci (*deadlock*).
+4. Tambah `reserved_count` dengan satu perintah `UPDATE` bersyarat. Ini penentu akhirnya: jika tidak ada baris berubah, tiket habis atau tidak dijual.
+5. Simpan pesanan beserta harga saat itu. Jika gratis, terbitkan tiket.
 
 Token Midtrans diminta **setelah** transaksi selesai, supaya database tidak terkunci selama menunggu jaringan. Jika permintaan gagal, pesanan tetap ada dan customer dapat mencoba lagi.
 
@@ -147,7 +148,7 @@ Jika `EMAIL_ENABLED=true`, email dicatat di tabel `email_messages` dalam transak
 
 ### Mode demo
 
-- **Customer demo:** server membuat pengguna `is_demo` baru dengan alamat `@demo.example.com`, sesi, dan satu tiket contoh (M4). Dibuat lewat plugin Better Auth di `src/lib/auth-demo.ts`.
+- **Customer demo:** server membuat pengguna `is_demo` baru dengan alamat `@demo.example.com`, sesi, dan satu tiket contoh. Dibuat lewat plugin Better Auth di `src/lib/auth-demo.ts`. Tiket contoh diambil dari event contoh gratis yang masih punya lebih dari 10 kursi; jika tidak ada, akun tetap dibuat tanpa tiket.
 - **Admin demo:** satu akun `ADMIN` dengan `is_demo`. `requireAdmin()` mengizinkan membaca, sedangkan `requireAdminWrite()` menolak akun demo. Semua perubahan wajib memakai yang kedua.
 - **Penyamaran:** `queries.ts` menyamarkan nama dan email sebelum data meninggalkan server, misalnya `S***` dan `s***@example.com`.
 - **Event contoh:** didefinisikan di satu file sebagai jadwal relatif, misalnya "mulai 3 hari lagi pukul 19.00". Event dikenali dari `is_sample` dan `slug`.

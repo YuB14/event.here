@@ -79,6 +79,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test
       DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test
       BETTER_AUTH_SECRET: rahasia-khusus-ci-bukan-untuk-produksi
+      TICKET_QR_SECRET: kunci-qr-khusus-ci-bukan-untuk-produksi
       IS_TEST_DATABASE: "yes"
     steps:
       - uses: actions/checkout@v7

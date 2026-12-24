@@ -26,6 +26,8 @@ export default defineConfig({
           setupFiles: ["tests/integration/setup.ts"],
           // Semua berkas memakai satu database.
           fileParallelism: false,
+          // Database tes bisa berada jauh, sehingga puluhan perintah berurutan butuh beberapa detik.
+          testTimeout: 20_000,
         },
       },
     ],

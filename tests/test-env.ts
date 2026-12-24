@@ -12,6 +12,7 @@ export function testEnv() {
     DATABASE_URL: url,
     DIRECT_DATABASE_URL: url,
     BETTER_AUTH_SECRET: "rahasia-khusus-tes-bukan-untuk-produksi",
+    TICKET_QR_SECRET: "kunci-qr-khusus-tes-bukan-untuk-produksi",
     CRON_SECRET: "kunci-tugas-khusus-tes",
     BETTER_AUTH_URL: "http://localhost:3000",
     // Tanda bahwa alamat di atas memang sudah dialihkan ke database tes.

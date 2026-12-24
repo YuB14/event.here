@@ -13,7 +13,8 @@ export function getDb() {
   store.prisma ??= new PrismaClient({
     adapter: new PrismaPg({
       connectionString: getEnv().DATABASE_URL,
-      connectionTimeoutMillis: 5000,
+      // Termasuk waktu mengantre saat semua koneksi terpakai, misalnya ketika tiket diperebutkan.
+      connectionTimeoutMillis: 10_000,
     }),
   });
   return store.prisma;

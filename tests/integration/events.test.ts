@@ -13,7 +13,7 @@ import { refreshSamples, seedSamples } from "@/features/events/sample-service";
 import { samples } from "@/features/events/samples";
 import { DAY } from "@/features/events/time";
 import { getDb } from "@/lib/db";
-import { demo, register, Visitor } from "./client";
+import { clearData, demo, register, Visitor } from "./client";
 
 let admin: Awaited<ReturnType<typeof register>>;
 let categoryId: string;
@@ -64,10 +64,7 @@ async function publishedEvent(change = {}) {
 }
 
 beforeAll(async () => {
-  await db.event.deleteMany();
-  await db.category.deleteMany();
-  await db.auditLog.deleteMany();
-  await db.rateLimit.deleteMany();
+  await clearData();
   admin = await register("Admin Event");
   await db.user.update({ where: { id: admin.id }, data: { role: "ADMIN" } });
   categoryId = (await call(categoriesRoute.POST, "POST", { body: { name: "Uji Coba" } })).data.id;

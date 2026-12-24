@@ -35,6 +35,7 @@ model User {
   sessions Session[]
   accounts Account[]
   events   Event[]
+  orders   Order[]
 
   @@map("users")
 }
@@ -157,6 +158,8 @@ model Event {
   category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
   ticketTypes TicketType[]
+  orders      Order[]
+  tickets     Ticket[]
 
   @@index([status, startsAt])
   @@index([categoryId])
@@ -180,10 +183,102 @@ model TicketType {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event      Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
 
   @@index([eventId])
   @@map("ticket_types")
+}
+
+// ---------- M4: pesanan dan tiket ----------
+// Semua relasi memakai Restrict: hapus lewat `removeOrders()` agar kuota ikut kembali.
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum TicketStatus {
+  ACTIVE
+  VOID
+}
+
+model Order {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  /// Acak, bukan urut, agar jumlah pesanan tidak bisa ditebak.
+  orderNumber    String      @unique @map("order_number")
+  userId         String      @map("user_id")
+  eventId        String      @map("event_id") @db.Uuid
+  /// Dibuat browser sekali per formulir, sehingga kiriman ulang tidak membuat pesanan kedua.
+  idempotencyKey String      @map("idempotency_key") @db.Uuid
+  status         OrderStatus
+  totalAmount    Int         @map("total_amount")
+  /// Hanya pesanan berbayar.
+  expiresAt      DateTime?   @map("expires_at") @db.Timestamptz(3)
+  confirmedAt    DateTime?   @map("confirmed_at") @db.Timestamptz(3)
+  cancelledAt    DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event       @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([eventId, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String @id @default(uuid(7)) @db.Uuid
+  orderId      String @map("order_id") @db.Uuid
+  ticketTypeId String @map("ticket_type_id") @db.Uuid
+  /// Nama dan harga disalin saat memesan, jadi perubahan admin tidak memengaruhinya.
+  ticketName   String @map("ticket_name")
+  unitPrice    Int    @map("unit_price")
+  quantity     Int
+  /// Nama dan email peserta selama menunggu pembayaran. Kosong setelah tiket terbit.
+  attendees    Json   @default("[]")
+
+  order      Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  ticketType TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+  tickets    Ticket[]
+
+  @@index([orderId])
+  @@index([ticketTypeId])
+  @@map("order_items")
+}
+
+model Ticket {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  code          String       @unique
+  orderItemId   String       @map("order_item_id") @db.Uuid
+  /// Disalin dari pesanan agar check-in cepat.
+  eventId       String       @map("event_id") @db.Uuid
+  sequence      Int
+  attendeeName  String       @map("attendee_name")
+  attendeeEmail String       @map("attendee_email")
+  status        TicketStatus @default(ACTIVE)
+  /// Dinaikkan untuk membuat QR lama tidak berlaku.
+  qrVersion     Int          @default(1) @map("qr_version")
+  checkedInAt   DateTime?    @map("checked_in_at") @db.Timestamptz(3)
+  /// Bukan foreign key, agar catatan tetap ada setelah akun admin dihapus.
+  checkedInBy   String?      @map("checked_in_by")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  /// Pengaman terakhir terhadap tiket ganda.
+  @@unique([orderItemId, sequence])
+  @@index([eventId, status, checkedInAt])
+  @@map("tickets")
 }
 
 /// Hanya ditambah. `actorId` sengaja bukan foreign key agar catatan tetap utuh

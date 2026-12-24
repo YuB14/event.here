@@ -168,7 +168,7 @@ Semua tabel memiliki `created_at`; tabel yang bisa berubah juga memiliki `update
 | `attendee_name`, `attendee_email` | text | |
 | `status` | enum | |
 | `qr_version` | int | Bawaan 1 |
-| `checked_in_at`, `checked_in_by` | ? | Kosong jika belum hadir |
+| `checked_in_at`, `checked_in_by` | ? | Kosong jika belum hadir. `checked_in_by` bukan foreign key, agar tetap ada setelah akun admin dihapus |
 
 Keunikan (`order_item_id`, `sequence`) menjadi pengaman terakhir terhadap penerbitan tiket ganda.
 
@@ -204,11 +204,15 @@ ALTER TABLE ticket_types
   ADD CONSTRAINT ticket_types_quota_check
     CHECK (reserved_count >= 0 AND reserved_count <= quota);
 
+ALTER TABLE orders
+  ADD CONSTRAINT orders_total_check CHECK (total_amount >= 0);
+
 ALTER TABLE order_items
-  ADD CONSTRAINT order_items_quantity_check CHECK (quantity > 0);
+  ADD CONSTRAINT order_items_quantity_check CHECK (quantity > 0),
+  ADD CONSTRAINT order_items_price_check CHECK (unit_price >= 0);
 ```
 
-Semua foreign key pada data transaksi memakai `ON DELETE RESTRICT`, sehingga data yang masih dirujuk tidak bisa terhapus. Pembersihan demo menghapus secara eksplisit dari tabel anak ke induk dalam satu transaksi: `email_messages`, `refunds`, `payment_notifications`, `payments`, `tickets`, `order_items`, `orders`, lalu pengguna demo.
+Semua foreign key pada data transaksi memakai `ON DELETE RESTRICT`, sehingga data yang masih dirujuk tidak bisa terhapus. Pembersihan demo menghapus secara eksplisit dari tabel anak ke induk dalam satu transaksi: `email_messages`, `refunds`, `payment_notifications`, `payments`, `tickets`, `order_items`, `orders`, lalu pengguna demo. Semua penghapusan pesanan lewat `removeOrders()` di `src/features/orders/removal.ts`, yang juga mengembalikan kuota pesanan yang masih aktif.
 
 ## 5. Indeks
 
@@ -221,6 +225,7 @@ Selain primary key dan kolom unik:
 | `ticket_types (event_id)` | Detail event |
 | `orders (user_id, created_at DESC)` | Riwayat customer |
 | `orders (event_id, status)` | Dashboard admin |
+| `order_items (order_id)`, `order_items (ticket_type_id)` | Isi pesanan dan batas per orang |
 | `orders (event_id, expires_at) WHERE status = 'PENDING_PAYMENT'` | Pemeriksaan kedaluwarsa (lewat SQL migrasi) |
 | `users (created_at) WHERE is_demo` | Pembersihan akun demo (lewat SQL migrasi) |
 | `tickets (event_id, status, checked_in_at)` | Peserta dan kehadiran |

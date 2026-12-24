@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Icon } from "@/components/ui/icon";
@@ -10,7 +9,7 @@ import { EventStatusActions } from "@/features/events/event-status-actions";
 import { publishProblems } from "@/features/events/schema";
 import { TicketTypes } from "@/features/events/ticket-types";
 import { toLocalInput } from "@/features/events/time";
-import { AppError } from "@/lib/errors";
+import { orNotFound } from "@/lib/or-not-found";
 import { requirePageAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Ubah event", robots: { index: false } };
@@ -26,10 +25,7 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
   const admin = await requirePageAdmin();
   const { id } = await params;
   const [event, categories] = await Promise.all([
-    getAdminEvent(id).catch((error: unknown) => {
-      if (error instanceof AppError && error.code === "NOT_FOUND") notFound();
-      throw error;
-    }),
+    getAdminEvent(id).catch(orNotFound),
     listCategories(),
   ]);
   const now = new Date();
@@ -76,7 +72,7 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
           </p>
         )}
         <EventStatusActions
-          event={{ id: event.id, title: event.title, status: event.status, hasReserved: event.reserved > 0 }}
+          event={{ id: event.id, title: event.title, status: event.status, hasReserved: event.reserved > 0, hasOrders: event._count.orders > 0 }}
           ready={Object.keys(problems).length === 0}
           disabled={admin.isDemo}
         />
@@ -93,6 +89,7 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
           price: ticket.price,
           quota: ticket.quota,
           reserved: ticket.reservedCount,
+          hasOrders: ticket._count.orderItems > 0,
           maxPerUser: ticket.maxPerUser,
           salesStartAt: local(ticket.salesStartAt),
           salesEndAt: local(ticket.salesEndAt),

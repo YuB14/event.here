@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { removeOrders } from "../orders/removal.ts";
 import { covers } from "./covers.ts";
 import { samples, sampleSchedule } from "./samples.ts";
 
@@ -48,8 +49,8 @@ export async function seedSamples(db: PrismaClient, now = new Date()) {
 }
 
 /**
- * Menjadwalkan ulang event contoh yang sudah selesai. Event yang dibatalkan,
- * ditarik ke draf, atau dibuat admin tidak disentuh.
+ * Menjadwalkan ulang event contoh yang sudah selesai dan menghapus pesanan lamanya (BR-14).
+ * Event yang dibatalkan, ditarik ke draf, atau dibuat admin tidak disentuh.
  */
 export async function refreshSamples(db: PrismaClient, now = new Date()) {
   const ended = await db.event.findMany({
@@ -67,7 +68,10 @@ export async function refreshSamples(db: PrismaClient, now = new Date()) {
         where: { id, endsAt: { lte: now } },
         data: { startsAt, endsAt },
       });
-      if (count) await tx.ticketType.updateMany({ where: { eventId: id }, data: sales });
+      if (count) {
+        await removeOrders(tx, { eventId: id });
+        await tx.ticketType.updateMany({ where: { eventId: id }, data: sales });
+      }
       return count;
     });
   }

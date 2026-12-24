@@ -1,11 +1,24 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 
 const ORIGIN = "http://localhost:3000";
 export const PASSWORD = "kata-sandi-panjang-1";
 
 type Handler = (request: Request, context: { params: Promise<never> }) => Promise<Response>;
 type Options = { body?: unknown; params?: object; origin?: string | null; path?: string };
+
+/** Pesanan menahan penghapusan event dan pengguna, jadi dikosongkan lebih dulu. */
+export async function clearData() {
+  const db = getDb();
+  await db.ticket.deleteMany();
+  await db.orderItem.deleteMany();
+  await db.order.deleteMany();
+  await db.event.deleteMany();
+  await db.category.deleteMany();
+  await db.auditLog.deleteMany();
+  await db.rateLimit.deleteMany();
+}
 
 export const newEmail = () => `tes-${randomUUID()}@example.org`;
 

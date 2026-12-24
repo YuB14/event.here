@@ -57,7 +57,11 @@ export async function listAdminEvents({ q, status, page }: AdminFilter) {
 export async function getAdminEvent(id: string) {
   const event = await getDb().event.findUnique({
     where: { id: parseId(id) },
-    include: { category: { select: { id: true, name: true } }, ticketTypes: { orderBy: [{ price: "asc" }, { id: "asc" }] } },
+    include: {
+      category: { select: { id: true, name: true } },
+      ticketTypes: { orderBy: [{ price: "asc" }, { id: "asc" }], include: { _count: { select: { orderItems: true } } } },
+      _count: { select: { orders: true } },
+    },
   });
   if (!event) throw new AppError("NOT_FOUND", "Event tidak ditemukan.");
   return { ...event, ...fill(event.ticketTypes) };

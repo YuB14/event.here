@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/features/audit/log";
+import { removeOrders } from "@/features/orders/removal";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -45,7 +46,14 @@ export async function deleteOwnAccount(user: CurrentUser, password: string, head
     if (!isAPIError(error)) throw error;
     throw new AppError("VALIDATION_ERROR", "Password salah.", { password: ["Password salah."] });
   }
-  await getDb().user.delete({ where: { id: user.id } }).catch(explain);
+  await getDb().$transaction((tx) => removeUser(tx, user.id)).catch(explain);
+}
+
+/** Pesanan dan tiketnya ikut terhapus, dan kuotanya kembali. */
+async function removeUser(tx: Prisma.TransactionClient, id: string) {
+  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${id} FOR UPDATE`;
+  await removeOrders(tx, { userIds: [id] });
+  return tx.user.delete({ where: { id }, select: { role: true } });
 }
 
 export async function createUser(admin: CurrentUser, input: z.infer<typeof createUserSchema>) {
@@ -95,7 +103,7 @@ export async function deleteUser(admin: CurrentUser, id: string) {
   rejectSelf(admin, id);
   await getDb()
     .$transaction(async (tx) => {
-      const { role } = await tx.user.delete({ where: { id }, select: { role: true } });
+      const { role } = await removeUser(tx, id);
       await writeAudit(tx, { actorId: admin.id, action: "user.delete", entityId: id, label: roleLabel(role) });
     })
     .catch(explain);

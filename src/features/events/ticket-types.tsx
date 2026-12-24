@@ -15,6 +15,7 @@ type Ticket = {
   price: number;
   quota: number;
   reserved: number;
+  hasOrders: boolean;
   maxPerUser: number;
   salesStartAt: string;
   salesEndAt: string;
@@ -111,7 +112,7 @@ function TicketDialog({ path, ticket, defaults, disabled }: { path: string; tick
           <FormMessage error={fields ? null : request.errors?.message} />
           <DialogButtons request={request} label={ticket ? "Simpan" : "Tambah"} />
         </form>
-        {ticket && ticket.reserved === 0 && (
+        {ticket && ticket.reserved === 0 && !ticket.hasOrders && (
           <div className="mt-6 border-t border-line pt-5">
             <button
               type="button"

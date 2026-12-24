@@ -19,11 +19,14 @@ const adminItems: Item[] = [
 ];
 const accountItems: Item[] = [
   { href: "/dashboard", label: "Tiketku", icon: "ticket" },
+  { href: "/dashboard/orders", label: "Pesanan", icon: "receipt" },
   { href: "/dashboard/events", label: "Jelajahi event", icon: "search" },
   { href: "/dashboard/profile", label: "Profil", icon: "user" },
 ];
 
 function isActive(pathname: string, href: string) {
+  // Halaman satu tiket adalah bagian dari Tiketku.
+  if (pathname.startsWith("/dashboard/tickets/")) return href === "/dashboard";
   const isIndex = href === "/admin" || href === "/dashboard";
   return pathname === href || (!isIndex && pathname.startsWith(`${href}/`));
 }

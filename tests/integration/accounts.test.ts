@@ -3,7 +3,7 @@ import * as userRoute from "@/app/api/admin/users/[id]/route";
 import * as usersRoute from "@/app/api/admin/users/route";
 import * as meRoute from "@/app/api/me/route";
 import { getDb } from "@/lib/db";
-import { demo, newEmail, PASSWORD, register, Visitor } from "./client";
+import { clearData, demo, newEmail, PASSWORD, register, Visitor } from "./client";
 
 type Account = Awaited<ReturnType<typeof register>>;
 let admin: Account;
@@ -13,8 +13,8 @@ const code = async (response: Response) => (await response.json()).error?.code;
 const findUser = (id: string) => getDb().user.findUnique({ where: { id } });
 
 beforeAll(async () => {
+  await clearData();
   await getDb().user.deleteMany();
-  await getDb().rateLimit.deleteMany();
   admin = await register("Admin Tes");
   customer = await register("Customer Tes");
   await getDb().user.update({ where: { id: admin.id }, data: { role: "ADMIN" } });

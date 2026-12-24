@@ -8,7 +8,7 @@ import { Field, FormMessage, TextArea } from "@/components/ui/field";
 import { callApi } from "@/lib/api-client";
 
 type StatusProps = {
-  event: { id: string; title: string; status: "DRAFT" | "PUBLISHED" | "CANCELLED"; hasReserved: boolean };
+  event: { id: string; title: string; status: "DRAFT" | "PUBLISHED" | "CANCELLED"; hasReserved: boolean; hasOrders: boolean };
   ready: boolean;
   disabled: boolean;
 };
@@ -66,7 +66,7 @@ export function EventStatusActions({ event, ready, disabled }: StatusProps) {
             </button>
           </>
         )}
-        {!event.hasReserved && (
+        {!event.hasReserved && !event.hasOrders && (
           <button type="button" className={buttonClass(small)} disabled={disabled} onClick={deleteRequest.open}>
             Hapus
           </button>

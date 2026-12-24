@@ -30,7 +30,7 @@ Preview tidak boleh terhubung ke database demo yang online.
 | `BETTER_AUTH_SECRET` | Ya | M1 | Acak, minimal 32 byte |
 | `BETTER_AUTH_URL` | Tidak | M1 | URL aplikasi. Boleh kosong: otomatis di Vercel, `localhost:3000` di laptop |
 | `CRON_SECRET` | Ya | M2 | Acak, minimal 16 karakter. Tanpa ini tugas harian ditolak |
-| `TICKET_QR_SECRET` | Ya | M4 | Acak, minimal 32 byte |
+| `TICKET_QR_SECRET` | Ya | M4 | Acak, minimal 32 byte. Wajib: tanpa ini build gagal. Jika diganti, semua QR lama tidak berlaku |
 | `MIDTRANS_SERVER_KEY` | Ya | M6 | Kunci sandbox untuk memanggil API |
 | `MIDTRANS_SIGNATURE_SECRET_KEY` | Ya | M6 | Kunci sandbox untuk memeriksa webhook |
 | `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | Tidak | M6 | Kunci sandbox untuk Snap di browser |

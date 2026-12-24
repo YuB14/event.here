@@ -17,7 +17,7 @@ test("daftar dari sebuah event, ubah nama, keluar, lalu masuk lagi", async ({ pa
   await page.getByRole("button", { name: "Buat akun" }).click();
 
   await expect(page).toHaveURL(/\/dashboard\/events\/layar-tancap$/);
-  await expect(main.getByText("Pemesanan tiket masih dibangun")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Ambil tiket" })).toBeVisible();
   await page.goto("/dashboard/profile");
   await main.getByLabel("Nama").fill("Sari Baru");
   await page.getByRole("button", { name: "Simpan" }).click();

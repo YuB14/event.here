@@ -23,6 +23,15 @@ export async function requireUser(requestHeaders: Headers) {
   return user;
 }
 
+/** Untuk mengubah data milik sendiri. Admin demo ditolak karena akunnya dipakai bersama. */
+export async function requireUserWrite(requestHeaders: Headers) {
+  const user = await requireUser(requestHeaders);
+  if (user.isDemo && user.role === "ADMIN") {
+    throw new AppError("DEMO_READ_ONLY", "Admin demo tidak bisa memesan tiket. Coba sebagai customer.");
+  }
+  return user;
+}
+
 /** Untuk membaca. Admin demo boleh, tetapi data pribadinya wajib disamarkan. */
 export async function requireAdmin(requestHeaders: Headers) {
   const user = await requireUser(requestHeaders);

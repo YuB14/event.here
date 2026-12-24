@@ -8,7 +8,7 @@ export default async function setup() {
   const env = { ...process.env, ...testEnv() };
   execSync("npx --no-install prisma db execute --stdin", {
     env,
-    input: "DELETE FROM events; DELETE FROM categories; DELETE FROM audit_logs;",
+    input: "DELETE FROM tickets; DELETE FROM order_items; DELETE FROM orders; DELETE FROM events; DELETE FROM categories; DELETE FROM audit_logs;",
     stdio: "pipe",
   });
   execSync("node scripts/demo.mjs seed", { env, stdio: "pipe" });

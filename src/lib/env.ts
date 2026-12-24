@@ -11,6 +11,8 @@ const required = z
 const envSchema = z.object({
   DATABASE_URL: required.regex(/^postgres(ql)?:\/\/\S+$/, "harus diawali postgresql://"),
   BETTER_AUTH_SECRET: required.min(32, "minimal 32 karakter"),
+  /** Menandatangani QR tiket. Jika diganti, semua QR lama tidak berlaku. */
+  TICKET_QR_SECRET: required.min(32, "minimal 32 karakter"),
   /** Boleh kosong: tanpa ini, tugas harian menolak semua permintaan. */
   CRON_SECRET: z.string().min(16, "minimal 16 karakter").optional(),
   BETTER_AUTH_URL: z.url({ protocol: /^https?$/, error: "harus berupa alamat http(s)" }),

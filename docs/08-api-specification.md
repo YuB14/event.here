@@ -37,33 +37,11 @@ Masuk demo adalah endpoint Better Auth, lihat bagian 3. Dibatasi per IP, dan aku
 
 | Tindakan | Input | Hasil |
 | --- | --- | --- |
-| `createOrder` | `eventId`, `items`, `idempotencyKey` | `orderNumber`, `status` |
 | `getPaymentToken` | `orderNumber` | `snapToken` |
-| `cancelOrder` | `orderNumber` | `status` |
-
-`createOrder`:
-
-```json
-{
-  "eventId": "0b0e6a0e-6f0e-4a53-9d6b-0f3f4f1f7a11",
-  "idempotencyKey": "6d1c0a0b-2a55-4c0e-8a86-93f0a4f7f3c2",
-  "items": [
-    {
-      "ticketTypeId": "a3a5b8de-7f0c-4a1c-9c55-1c6a1b0f2d44",
-      "attendees": [{ "name": "Sari", "email": "sari@example.com" }]
-    }
-  ]
-}
-```
-
-- Jumlah tiket dihitung dari `attendees`: 1 sampai 5 per pesanan.
-- Harga tidak diterima dari browser.
-- `idempotencyKey` dibuat sekali saat formulir dibuka. Pengiriman ulang dengan kunci sama mengembalikan pesanan yang sama.
-- Kemungkinan gagal: `SOLD_OUT`, `SALES_CLOSED`, `LIMIT_EXCEEDED`, `EMAIL_NOT_VERIFIED`.
 
 `getPaymentToken` memakai token yang masih berlaku atau memintanya ke Midtrans, dengan `expiry` yang menyertakan `start_time`. Tanpa `start_time`, waktu untuk sebagian metode baru dihitung setelah customer memilih metode. Token hanya diberikan untuk pesanan `PENDING_PAYMENT` yang belum lewat batas waktu.
 
-`cancelOrder` berlaku untuk pesanan gratis sesuai US-08, atau pesanan berbayar yang belum dibayar.
+Mulai M6, `PATCH /api/orders/[orderNumber]` juga membatalkan pesanan berbayar yang belum dibayar.
 
 ### Admin
 
@@ -106,11 +84,34 @@ Arti method: `GET` membaca, `POST` membuat, `PUT` mengganti seluruh data, `PATCH
 | `GET, POST /api/admin/categories` | Admin; `POST` bukan demo | Daftar dan tambah |
 | `PUT, DELETE /api/admin/categories/[id]` | Admin, bukan demo | Hapus hanya jika tidak dipakai |
 | `GET /api/admin/audit-logs` | Admin | Riwayat perubahan: `page`. Disamarkan untuk admin demo |
+| `POST /api/orders` | Login, bukan admin demo | Membuat pesanan, lihat di bawah |
+| `PATCH /api/orders/[orderNumber]` | Pemilik, bukan admin demo | `{ "action": "cancel" }`: membatalkan pendaftaran gratis sesuai US-08. Pesanan orang lain dijawab 404 |
 | `POST /api/webhooks/midtrans` | Signature | Notifikasi pembayaran |
 | `POST /api/admin/check-ins` | Admin, bukan demo | Check-in tiket |
 | `GET /api/admin/events/[id]/attendees/export` | Admin, bukan demo | Unduh CSV |
 | `GET /api/cron/daily` | Rahasia cron | Tugas harian di [06-system-architecture.md](06-system-architecture.md) |
 | `GET /api/health` | Publik | `{ "data": { "status": "ok" } }`, tanpa detail sistem |
+
+### `POST /api/orders`
+
+```json
+{
+  "eventId": "0b0e6a0e-6f0e-4a53-9d6b-0f3f4f1f7a11",
+  "idempotencyKey": "6d1c0a0b-2a55-4c0e-8a86-93f0a4f7f3c2",
+  "items": [
+    {
+      "ticketTypeId": "a3a5b8de-7f0c-4a1c-9c55-1c6a1b0f2d44",
+      "attendees": [{ "name": "Sari", "email": "sari@example.com" }]
+    }
+  ]
+}
+```
+
+- Jumlah tiket dihitung dari `attendees`: 1 sampai 5 per pesanan.
+- Harga tidak diterima dari browser. Sampai M6, jenis tiket berbayar ditolak dengan `INVALID_STATE`.
+- `idempotencyKey` dibuat sekali saat formulir dibuka. Pengiriman ulang dengan kunci sama mengembalikan pesanan yang sama.
+- Berhasil menjawab 201 berisi `orderNumber` dan `status`.
+- Kemungkinan gagal: `SOLD_OUT`, `SALES_CLOSED`, `LIMIT_EXCEEDED`, `INVALID_STATE`, `RATE_LIMITED`, dan `EMAIL_NOT_VERIFIED` jika email aktif.
 
 ### `POST /api/webhooks/midtrans`
 

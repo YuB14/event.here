@@ -2,22 +2,34 @@ import "server-only";
 import { expireEvents } from "@/features/events/cache";
 import { refreshSamples } from "@/features/events/sample-service";
 import { DAY } from "@/features/events/time";
+import { removeOrders } from "@/features/orders/removal";
 import { getDb } from "@/lib/db";
 
 const BATCH = 100;
 
-/** Akun customer demo dihapus setelah 24 jam. Admin demo dan akun biasa tidak pernah ikut. */
+/**
+ * Akun customer demo dihapus setelah 24 jam beserta pesanannya, dan kuotanya kembali.
+ * Admin demo dan akun biasa tidak pernah ikut.
+ */
 export async function removeOldDemoUsers(now = new Date()) {
-  const db = getDb();
+  const before = new Date(now.getTime() - DAY);
   let removed = 0;
   for (let batch = 0; batch < 20; batch++) {
-    const users = await db.user.findMany({
-      where: { isDemo: true, role: "CUSTOMER", createdAt: { lt: new Date(now.getTime() - DAY) } },
-      select: { id: true },
-      take: BATCH,
-    });
-    if (users.length === 0) break;
-    removed += (await db.user.deleteMany({ where: { id: { in: users.map(({ id }) => id) } } })).count;
+    const count = await getDb().$transaction(
+      async (tx) => {
+        // Dikunci, agar pesanan baru tidak masuk di tengah penghapusan.
+        const users = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM users WHERE is_demo AND role = 'CUSTOMER' AND created_at < ${before}
+          ORDER BY id LIMIT ${BATCH} FOR UPDATE`;
+        const ids = users.map(({ id }) => id);
+        if (ids.length === 0) return 0;
+        await removeOrders(tx, { userIds: ids });
+        return (await tx.user.deleteMany({ where: { id: { in: ids } } })).count;
+      },
+      { timeout: 20_000 },
+    );
+    removed += count;
+    if (count < BATCH) break;
   }
   return removed;
 }

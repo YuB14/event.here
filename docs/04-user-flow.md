@@ -11,10 +11,11 @@ Diagram memakai Mermaid, yang tampil otomatis di GitHub. Di VS Code, pasang ekst
 | Landing page | `/` | Publik |
 | Daftar dan pencarian | `/events` | Publik |
 | Detail event | `/events/[slug]` | Publik |
-| Formulir pendaftaran | `/events/[slug]/register` | Customer |
+| Event di dalam dashboard | `/dashboard/events`, `/dashboard/events/[slug]` | Customer |
+| Formulir pendaftaran | `/dashboard/events/[slug]/register` | Customer |
 | Akun | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Publik |
-| Ringkasan customer | `/dashboard` | Customer |
-| Tiket | `/dashboard/tickets`, `/dashboard/tickets/[code]` | Pemilik |
+| Daftar tiket | `/dashboard` | Pemilik |
+| Satu tiket dan QR-nya | `/dashboard/tickets/[code]` | Pemilik |
 | Pesanan | `/dashboard/orders`, `/dashboard/orders/[orderNumber]` | Pemilik |
 | Profil | `/dashboard/profile` | Customer |
 | Ringkasan admin | `/admin` | Admin |

@@ -121,7 +121,10 @@ export function runEventAction(actor: Actor, id: string, input: EventAction) {
 export function deleteEvent(actor: Actor, id: string) {
   return change(async (tx) => {
     const event = await lockEvent(tx, id);
-    rejectReserved(event, "Event yang sudah punya pesanan tidak bisa dihapus, hanya dibatalkan.");
+    const message = "Event yang sudah punya pesanan tidak bisa dihapus, hanya dibatalkan.";
+    rejectReserved(event, message);
+    // Pesanan yang sudah batal tidak menempati kuota, tetapi tetap menjadi riwayat customer.
+    if (await tx.order.count({ where: { eventId: id } })) throw new AppError("INVALID_STATE", message);
     await tx.event.delete({ where: { id } });
     await writeAudit(tx, { actorId: actor.id, action: "event.delete", entityId: id, label: event.title });
   });
@@ -182,7 +185,7 @@ export function deleteTicketType(actor: Actor, id: string) {
   return change(async (tx) => {
     const { event, isLastActive } = await lockTicket(tx, id);
     if (isLastActive) throw new AppError("INVALID_STATE", LAST_TICKET);
-    const { count } = await tx.ticketType.deleteMany({ where: { id, reservedCount: 0 } });
+    const { count } = await tx.ticketType.deleteMany({ where: { id, reservedCount: 0, orderItems: { none: {} } } });
     if (count === 0) throw new AppError("INVALID_STATE", "Sudah ada pesanan. Nonaktifkan saja jenis tiket ini.");
     await writeAudit(tx, { actorId: actor.id, action: "ticket.delete", entityId: event.id, label: event.title });
   });

@@ -9,6 +9,7 @@ import {
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { randomUUID } from "node:crypto";
+import { giveSampleTicket } from "@/features/orders/sample-ticket";
 import { DEMO_DOMAIN, profileSchema } from "@/features/users/schema";
 
 const options = { method: "POST" as const, use: [formCsrfMiddleware] };
@@ -52,6 +53,7 @@ export const demoPlugin = {
         role: "CUSTOMER",
         isDemo: true,
       }, source);
+      await giveSampleTicket(user);
       await setSessionCookie(ctx, { session: await internalAdapter.createSession(user.id), user });
       return ctx.json({ ok: true });
     }),

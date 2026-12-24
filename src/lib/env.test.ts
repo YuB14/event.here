@@ -4,6 +4,7 @@ import { parseEnv } from "./env";
 const valid = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/app",
   BETTER_AUTH_SECRET: "x".repeat(32),
+  TICKET_QR_SECRET: "y".repeat(32),
 };
 
 describe("parseEnv", () => {

@@ -34,7 +34,7 @@ flowchart LR
 
 - [x] Daftar dan login (US-04).
 - [x] Role, `requireUser()`, `requireAdmin()`, `requireAdminWrite()`, kerangka `/dashboard` dan `/admin`.
-- [x] Tombol customer demo dan admin demo (US-17). Tiket contoh menyusul di M4.
+- [x] Tombol customer demo dan admin demo (US-17).
 - [x] Skrip admin pemilik serta rate limit login dan demo.
 
 **Selesai jika:** T-41, T-42, dan T-62 lolos, serta kerangka tes T-60 sudah berjalan di CI.
@@ -64,10 +64,10 @@ Hasil simulasi 24 Desember 2026 (build produksi, CPU 4× lebih lambat, jaringan 
 
 ## M4. Pendaftaran gratis dan tiket (L)
 
-- [ ] Pembuatan pesanan, penahanan kuota, idempotency (US-05).
-- [ ] Penerbitan tiket dan QR (US-07).
-- [ ] Dashboard customer dan pembatalan (US-08).
-- [ ] Tiket contoh serta pembersihan akun demo.
+- [x] Pembuatan pesanan, penahanan kuota, idempotency (US-05).
+- [x] Penerbitan tiket dan QR (US-07).
+- [x] Dashboard customer dan pembatalan (US-08).
+- [x] Tiket contoh serta pembersihan akun demo.
 
 **Selesai jika:** T-01 sampai T-07, T-40, T-45, T-65, dan T-67 lolos.
 
