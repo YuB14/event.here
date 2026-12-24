@@ -1,26 +1,120 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light;
+  --bg: #fbf7f8;
+  --surface: #ffffff;
+  --sunken: #f3eaee;
+  --ink: #1b1020;
+  --muted: #655a69;
+  --line: #e3d8df;
+  --control: #8b7e8f;
+  --accent: #c4290f;
+  --on-accent: #ffffff;
+  --danger: #b3123f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --bg: #160f19;
+    --surface: #231829;
+    --sunken: #1c1320;
+    --ink: #f8eff3;
+    --muted: #b9abbd;
+    --line: #3d2e44;
+    --control: #84748a;
+    --accent: #ff8468;
+    --on-accent: #1b1020;
+    --danger: #ff8fab;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-anybody), "Arial Black", sans-serif;
+}
+
+/* Warna merek: sama di mode terang dan gelap. */
+@theme {
+  --color-coral: #ff5a3c;
+  --color-pink: #ffc7dc;
+  --color-yellow: #ffd23f;
+  --color-plum: #5b1f4e;
+  --color-stage: #1b1020;
+  --color-cream: #fff4ea;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-cover: 22px;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 84px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Di atas bidang berwarna merek, garis fokus mengikuti warna teksnya. */
+  [data-brand] :focus-visible {
+    outline-color: currentColor;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: max(16px, 3vw);
+}
+
+@utility chip {
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--color-stage);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
 }

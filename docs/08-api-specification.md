@@ -1,0 +1,202 @@
+# 08. Spesifikasi API
+
+Aplikasi punya dua pintu masuk ke server:
+
+- **Server Actions**: fungsi server yang dipanggil formulir dan tombol. Bukan API publik, tetapi tetap bisa dipanggil orang lain, jadi wajib memeriksa akses dan input.
+- **Route handlers** (`/api/*`): endpoint HTTP untuk webhook, cron, check-in, unggah, dan ekspor.
+
+Data untuk tampilan dibaca langsung oleh Server Component melalui `queries.ts`, tanpa endpoint tambahan.
+
+## 1. Format hasil
+
+Server Action:
+
+```ts
+type ActionResult<T> =
+  | { ok: true; data: T }
+  | {
+      ok: false;
+      error: {
+        code: ErrorCode;
+        message: string;
+        fieldErrors?: Record<string, string[]>;
+      };
+    };
+```
+
+Route handler mengembalikan `{ "data": ... }` jika berhasil dan `{ "error": { "code", "message" } }` jika gagal.
+
+| Kode | HTTP | Arti |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | 400 | Input tidak valid |
+| `UNAUTHENTICATED` | 401 | Belum login atau signature salah |
+| `EMAIL_NOT_VERIFIED` | 403 | Email belum diverifikasi |
+| `FORBIDDEN` | 403 | Tidak punya akses |
+| `DEMO_READ_ONLY` | 403 | Admin demo mencoba mengubah data |
+| `NOT_FOUND` | 404 | Tidak ada, atau milik orang lain |
+| `SOLD_OUT` | 409 | Kuota tidak cukup |
+| `SALES_CLOSED` | 409 | Di luar masa penjualan |
+| `LIMIT_EXCEEDED` | 409 | Melebihi batas per orang |
+| `INVALID_STATE` | 409 | Status tidak mengizinkan tindakan |
+| `RATE_LIMITED` | 429 | Terlalu banyak permintaan |
+| `PAYMENT_UNAVAILABLE` | 503 | Midtrans tidak bisa dihubungi |
+| `INTERNAL_ERROR` | 500 | Kesalahan server; detail hanya di log |
+
+## 2. Server Actions
+
+### Demo
+
+| Action | Input | Hasil |
+| --- | --- | --- |
+| `startCustomerDemo` | Tidak ada | Sesi customer demo; memakai yang masih aktif jika ada |
+| `startAdminDemo` | Tidak ada | Sesi admin demo |
+
+Keduanya dibatasi per IP. Kata sandi akun demo tidak pernah dikirim ke browser.
+
+### Customer
+
+| Action | Input | Hasil |
+| --- | --- | --- |
+| `createOrder` | `eventId`, `items`, `idempotencyKey` | `orderNumber`, `status` |
+| `getPaymentToken` | `orderNumber` | `snapToken` |
+| `cancelOrder` | `orderNumber` | `status` |
+| `updateProfile` | `name` | `name` |
+
+`createOrder`:
+
+```json
+{
+  "eventId": "0b0e6a0e-6f0e-4a53-9d6b-0f3f4f1f7a11",
+  "idempotencyKey": "6d1c0a0b-2a55-4c0e-8a86-93f0a4f7f3c2",
+  "items": [
+    {
+      "ticketTypeId": "a3a5b8de-7f0c-4a1c-9c55-1c6a1b0f2d44",
+      "attendees": [{ "name": "Sari", "email": "sari@example.com" }]
+    }
+  ]
+}
+```
+
+- Jumlah tiket dihitung dari `attendees`: 1 sampai 5 per pesanan.
+- Harga tidak diterima dari browser.
+- `idempotencyKey` dibuat sekali saat formulir dibuka. Pengiriman ulang dengan kunci sama mengembalikan pesanan yang sama.
+- Kemungkinan gagal: `SOLD_OUT`, `SALES_CLOSED`, `LIMIT_EXCEEDED`, `EMAIL_NOT_VERIFIED`.
+
+`getPaymentToken` memakai token yang masih berlaku atau memintanya ke Midtrans, dengan `expiry` yang menyertakan `start_time`. Tanpa `start_time`, waktu untuk sebagian metode baru dihitung setelah customer memilih metode. Token hanya diberikan untuk pesanan `PENDING_PAYMENT` yang belum lewat batas waktu.
+
+`cancelOrder` berlaku untuk pesanan gratis sesuai US-08, atau pesanan berbayar yang belum dibayar.
+
+### Admin
+
+Semua action di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ONLY` untuk admin demo.
+
+| Action | Input utama | Catatan |
+| --- | --- | --- |
+| `createEvent`, `updateEvent` | Data event | Event baru selalu draf |
+| `publishEvent`, `unpublishEvent` | `eventId` | Syarat sesuai US-09 dan siklus event |
+| `cancelEvent` | `eventId`, `reason`, `confirmTitle` | Membatalkan tiket dan membuat antrean refund |
+| `deleteEvent` | `eventId` | Hanya jika belum ada pesanan |
+| `createTicketType`, `updateTicketType` | Data tiket | Kuota ≥ `reserved_count` |
+| `createCategory`, `updateCategory`, `deleteCategory` | Data kategori | Hapus hanya jika tidak dipakai |
+| `requestRefund` | `orderNumber`, `reason` | Pesanan lunas menjadi `REFUND_PENDING` |
+| `completeRefund` | `refundId`, `reference` | Menandai refund simulasi selesai |
+| `undoCheckIn` | `ticketId`, `reason` | Dicatat di audit log |
+| `resendTicketEmail` | `orderNumber` | Hanya jika email aktif |
+| `rotateTicketQr` | `ticketId` | QR lama tidak berlaku |
+
+## 3. Route handlers
+
+| Method dan path | Akses | Fungsi |
+| --- | --- | --- |
+| `GET, POST /api/auth/[...all]` | Publik | Ditangani Better Auth |
+| `POST /api/webhooks/midtrans` | Signature | Notifikasi pembayaran |
+| `POST /api/admin/check-ins` | Admin, bukan demo | Check-in tiket |
+| `POST /api/admin/uploads` | Admin, bukan demo | Izin unggah gambar ke Vercel Blob |
+| `GET /api/admin/events/[id]/attendees/export` | Admin, bukan demo | Unduh CSV |
+| `GET /api/cron/daily` | Rahasia cron | Tugas harian di [06-system-architecture.md](06-system-architecture.md) |
+| `GET /api/health` | Publik | `{ "data": { "status": "ok" } }`, tanpa detail sistem |
+
+### `POST /api/webhooks/midtrans`
+
+Potongan payload (Midtrans mengirim lebih banyak kolom):
+
+```json
+{
+  "order_id": "EVT-7K3M9QXD-1",
+  "status_code": "200",
+  "gross_amount": "150000.00",
+  "signature_key": "<sha512 hex>",
+  "transaction_id": "<uuid>",
+  "transaction_status": "settlement",
+  "payment_type": "qris"
+}
+```
+
+Urutan pemrosesan:
+
+1. Hitung `SHA512(order_id + status_code + gross_amount + Signature Secret Key)` dari teks asli. `gross_amount` jangan diubah menjadi angka dulu.
+2. Bandingkan dengan `signature_key` memakai perbandingan waktu-konstan. Jika berbeda, jawab 401.
+3. Cari pembayaran berdasarkan `order_id`, lalu simpan notifikasi.
+4. Ambil status terbaru dari Get Status API, lalu cocokkan nominal dengan database.
+5. Dalam satu transaksi, kunci pesanan dan terapkan perubahan status.
+6. Jawab 200, termasuk untuk notifikasi yang sudah pernah diproses.
+
+> Sejak 28 Oktober 2026, signature memakai **Signature Secret Key**, bukan Server Key. Banyak contoh lama masih memakai Server Key. Kuncinya ada di Dashboard Midtrans, menu Settings > Access Keys.
+
+| Status Midtrans | Status pembayaran | Dampak |
+| --- | --- | --- |
+| `settlement`, `capture` dengan fraud `accept` atau tanpa nilai | `PAID` | Konfirmasi pesanan |
+| `pending`, `authorize` | `PENDING` | Tidak ada |
+| `deny`, `failure` | `FAILED` | Tetap menunggu; customer bisa mencoba metode lain |
+| `expire`, `cancel` | `EXPIRED` | Pesanan kedaluwarsa, kuota kembali |
+| `refund` | `REFUNDED` | Pesanan `REFUNDED`, kecuali yang direfund adalah pembayaran ganda; pesanannya tetap `CONFIRMED` |
+| `partial_refund`, atau fraud selain `accept` | Tidak berubah | Beri peringatan ke admin |
+
+Status yang sudah `PAID` tidak boleh turun menjadi `PENDING`, `FAILED`, atau `EXPIRED`.
+
+Kode jawaban memengaruhi pengiriman ulang: Midtrans mengulang satu kali untuk 500, dua kali untuk 400/404, dan empat kali untuk 503. Pakai **503** untuk gangguan sementara, misalnya database tidak tersedia.
+
+### `POST /api/admin/check-ins`
+
+Permintaan berisi `eventId` dan salah satu dari `qr` atau `code`:
+
+```json
+{ "eventId": "0b0e6a0e-6f0e-4a53-9d6b-0f3f4f1f7a11", "qr": "EVT1.<ticketId>.1.<signature>" }
+```
+
+Tiket yang ditolak tetap dijawab HTTP 200, karena pemeriksaannya sendiri berhasil:
+
+```json
+{
+  "data": {
+    "result": "ALREADY_CHECKED_IN",
+    "ticket": { "code": "7KQ2M9XDPA", "attendeeName": "Sari", "ticketType": "VIP" },
+    "checkedInAt": "2027-03-14T11:42:10Z"
+  }
+}
+```
+
+`result`: `SUCCESS`, `ALREADY_CHECKED_IN`, `WRONG_EVENT`, `VOID`, `INVALID`. Untuk `INVALID`, `ticket` bernilai `null`.
+
+### `GET /api/cron/daily`
+
+Wajib memiliki header `Authorization: Bearer <CRON_SECRET>`. Tolak juga jika `CRON_SECRET` belum diatur. Cron bisa terpanggil dua kali, sehingga prosesnya harus idempotent dan bekerja per kelompok kecil. Jawabannya merangkum hasil tiap langkah, dengan status 500 jika ada yang gagal.
+
+## 4. Panggilan ke Midtrans
+
+Alamat sandbox ditulis tetap di `lib/midtrans.ts`: `https://api.sandbox.midtrans.com` untuk Core API dan `https://app.sandbox.midtrans.com` untuk Snap. Tidak ada pengaturan untuk menggantinya ke produksi.
+
+| Kebutuhan | Endpoint |
+| --- | --- |
+| Token Snap | Snap API, pembuatan transaksi |
+| Status | `GET /v2/{order_id}/status` |
+
+- Autentikasi HTTP Basic memakai Server Key. Tetapkan batas waktu 10 detik.
+- Transaksi yang belum ada di Get Status berarti customer belum memilih metode, jadi perlakukan sebagai belum dibayar.
+- Refund tidak dikirim ke Midtrans karena hanya simulasi di aplikasi.
+
+Referensi: [Webhook](https://docs.midtrans.com/docs/https-notification-webhooks) · [Access Keys](https://docs.midtrans.com/docs/access-keys)
+
+## 5. Daftar dan halaman
+
+Parameter `/events`: `q`, `category`, `city`, `from`, `to`, `price` (`free` atau `paid`), `page`. Isi per halaman 12 untuk publik dan 25 untuk admin. Parameter yang tidak valid diabaikan dan memakai nilai bawaan.

@@ -1,0 +1,159 @@
+/* Sorot lampu */
+.beam {
+  position: absolute;
+  z-index: -2;
+  top: -12%;
+  width: 44vw;
+  height: 130%;
+  background: #ff7c5e;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  animation: sweep 11s ease-in-out infinite alternate;
+}
+.beam:nth-child(1) {
+  left: 34%;
+  rotate: -14deg;
+}
+.beam:nth-child(2) {
+  left: 62%;
+  rotate: 12deg;
+  background: #ff8e6b;
+  animation-delay: -6s;
+}
+@keyframes sweep {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(11deg);
+  }
+}
+
+/* Judul: tiap baris naik dari balik garis */
+.line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+}
+.line > span {
+  display: block;
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.line:nth-child(2) > span {
+  animation-delay: 0.1s;
+}
+.line:nth-child(3) > span {
+  animation-delay: 0.2s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%) rotate(4deg);
+  }
+}
+
+/* Pita berjalan: isi digandakan, lalu digeser tepat setengahnya */
+.tape {
+  display: flex;
+  width: max-content;
+  animation: tape 38s linear infinite;
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Titik "sedang berlangsung" */
+.pulse {
+  animation: pulse 1.6s ease-out infinite;
+}
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 90 60 / 0.8);
+  }
+  to {
+    box-shadow: 0 0 0 11px rgb(255 90 60 / 0);
+  }
+}
+
+[data-paused="true"] .pulse,
+[data-paused="true"] .tape,
+[data-paused="true"] .beam {
+  animation-play-state: paused;
+}
+
+/* Tiket datar */
+.ticket {
+  display: flex;
+  width: 100%;
+  color: var(--color-stage);
+}
+.body,
+.stub {
+  padding: clamp(16px, 5%, 24px);
+  transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.body {
+  --notch: radial-gradient(circle 11px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  flex: 1;
+  background: var(--color-yellow);
+  border-radius: 16px 0 0 16px;
+  mask: var(--notch);
+}
+.stub {
+  width: 34%;
+  display: grid;
+  place-items: center;
+  background: var(--color-cream);
+  border-left: 3px dashed var(--color-stage);
+  border-radius: 0 16px 16px 0;
+  transform-origin: 0 100%;
+}
+.stub img {
+  width: 100%;
+  height: auto;
+  transition:
+    opacity 0.3s,
+    scale 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Cara kerja: 0 = memilih, 1 = QR muncul, 2 = disobek di pintu */
+.demo[data-step="0"] .stub img {
+  opacity: 0.12;
+  scale: 0.6;
+}
+.demo[data-step="2"] .stub {
+  transform: translate(18px, 8px) rotate(9deg);
+}
+.demo[data-step="2"] .body {
+  transform: translateX(-6px) rotate(-2deg);
+}
+.stamp {
+  position: absolute;
+  rotate: -9deg;
+  scale: 2.2;
+  opacity: 0;
+  transition:
+    scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.15s;
+}
+.demo[data-step="2"] .stamp {
+  scale: 1;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .beam,
+  .line > span,
+  .tape {
+    animation: none;
+  }
+  .body,
+  .stub,
+  .stub img,
+  .stamp {
+    transition: none;
+  }
+}
