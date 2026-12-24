@@ -46,6 +46,11 @@ export const ticketStatusLabel: Record<TicketStatus, string> = {
   VOID: "Dibatalkan",
 };
 
+export function AttendanceBadge({ status, present }: { status: "ACTIVE" | "VOID"; present: boolean }) {
+  const [label, tone] = status === "VOID" ? ["Tiket batal", "text-danger"] : present ? ["Hadir", "text-success"] : ["Belum hadir", "text-muted"];
+  return <Badge tone={tone}>{label}</Badge>;
+}
+
 /** Titik berwarna dan teks: warna tidak pernah menjadi satu-satunya penanda. */
 function Badge({ tone, children }: { tone: string; children: ReactNode }) {
   return (

@@ -13,6 +13,7 @@ export function Activity({ items, now }: { items: Item[]; now: Date }) {
           <p className="wrap-anywhere">
             <strong>{item.actor}</strong> {item.text} {item.label && <strong>{item.label}</strong>}
           </p>
+          {item.reason && <p className="wrap-anywhere">Alasan: {item.reason}</p>}
           <p className="text-sm text-muted">{relativeTime(item.createdAt, now)}</p>
         </li>
       ))}

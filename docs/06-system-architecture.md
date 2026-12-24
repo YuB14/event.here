@@ -36,7 +36,7 @@ Versi dicek di npm pada 24 Desember 2026.
 | Pembayaran | Midtrans Snap sandbox | Halaman pembayaran simulasi dari Midtrans |
 | Gambar | Vercel Blob | Unggah langsung dari browser |
 | Email | Resend atau setara, opsional | Diatur lewat `EMAIL_ENABLED`; bawaannya mati |
-| QR | Kode sendiri di `src/features/tickets/qr-matrix.ts` | Isi tiket selalu seukuran, jadi satu ukuran QR cukup tanpa dependensi. Pustaka pemindai dipilih di M5 setelah diuji di ponsel |
+| QR | Kode sendiri di `src/features/tickets/qr-matrix.ts` | Isi tiket selalu seukuran, jadi satu ukuran QR cukup tanpa dependensi. Pemindai memakai `jsqr`: berjalan di semua browser, termasuk Safari yang tidak punya pembaca QR, dan hanya dimuat saat kamera dinyalakan |
 | Tes | Vitest, Playwright | Vitest 5 memerlukan `@types/node` ≥ 22; proyek masih memakai versi 20 |
 
 ORM adalah penghubung antara kode TypeScript dan tabel database. Connection pooling berarti berbagi koneksi database agar banyak permintaan tidak menghabiskannya.

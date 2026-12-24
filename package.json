@@ -24,6 +24,7 @@
     "@prisma/client": "^7.10.1",
     "@react-three/fiber": "^9.8.2",
     "better-auth": "^1.7.32",
+    "jsqr": "^1.4.0",
     "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",

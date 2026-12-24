@@ -98,7 +98,6 @@ Jika batas terlampaui, sederhanakan 3D lebih dulu.
 | --- | --- |
 | Label demo | Bilah tipis di atas halaman event publik, login, dan daftar (tidak di landing page dan dashboard): "Demo: pembayaran simulasi. Semua event fiktif." Tidak menutupi navigasi |
 | Peringatan bayar | Tepat di atas tombol: "Ini simulasi. Jangan mengirim uang sungguhan." Sertakan tautan simulator Midtrans |
-| Tiket | Tulisan "TIKET DEMO" di dekat QR, tanpa menutupi QR |
 | Mode admin demo | Lencana "Hanya lihat"; tombol ubah tampil nonaktif dengan alasan yang terbaca |
 | Ganti peran | Menu akun demo memuat "Lihat sebagai admin" atau "Lihat sebagai customer" |
 
@@ -111,7 +110,7 @@ Tombol nonaktif memakai `aria-disabled` dan tetap bisa difokuskan, sehingga alas
 | Dialog perubahan data | Tetap terbuka dengan tombol "Memproses…" sampai data baru tampil, lalu menutup sendiri |
 | Kerangka dashboard | Sidebar plum di kiri (laci di ponsel), topbar kuning berisi posisi halaman, tema, dan menu akun, lalu isi. Terpisah penuh dari landing page |
 | Kartu event | Rasio gambar 16:9, judul maksimal 2 baris, seluruh kartu bisa diklik dengan satu tautan |
-| Pemilih tiket | Harga, status, dan jumlah; total selalu terlihat |
+| Pemilih tiket | Harga, status, dan jumlah; total selalu terlihat. Ringkasan berbentuk tiket di samping, atau satu baris di bawah layar pada ponsel |
 | Formulir | Label di atas input, pesan kesalahan di bawahnya, isian tidak hilang saat gagal |
 | Tiket | QR hitam di atas putih, juga dalam mode gelap; minimal 240 px dengan tepi kosong |
 | Lencana status | Selalu warna dan teks |

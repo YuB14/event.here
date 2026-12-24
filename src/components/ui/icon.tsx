@@ -16,6 +16,7 @@ const paths = {
   minus: "M5 12h14",
   receipt: "M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6",
   chevron: "M6 9.500 12 15.500 18 9.500",
+  alert: "M12 4 21 19.500H3zM12 10v4.500M12 17v.1",
   check: "M5 12.500 10 17.500 19 7",
 } as const;
 

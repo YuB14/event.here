@@ -51,7 +51,6 @@ Semua tindakan di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ON
 | --- | --- | --- |
 | `requestRefund` | `orderNumber`, `reason` | Pesanan lunas menjadi `REFUND_PENDING` |
 | `completeRefund` | `refundId`, `reference` | Menandai refund simulasi selesai |
-| `undoCheckIn` | `ticketId`, `reason` | Dicatat di audit log |
 | `resendTicketEmail` | `orderNumber` | Hanya jika email aktif |
 | `rotateTicketQr` | `ticketId` | QR lama tidak berlaku |
 
@@ -173,7 +172,15 @@ Tiket yang ditolak tetap dijawab HTTP 200, karena pemeriksaannya sendiri berhasi
 }
 ```
 
-`result`: `SUCCESS`, `ALREADY_CHECKED_IN`, `WRONG_EVENT`, `VOID`, `INVALID`. Untuk `INVALID`, `ticket` bernilai `null`.
+`result`: `SUCCESS`, `ALREADY_CHECKED_IN`, `WRONG_EVENT`, `VOID`, `INVALID`. Untuk `INVALID`, `ticket` bernilai `null`. `ticket` juga memuat `eventTitle`, untuk menjelaskan `WRONG_EVENT`.
+
+### `PATCH /api/admin/tickets/{id}`
+
+Membatalkan check-in yang keliru: `{ "action": "undo-check-in", "reason": "..." }`. Tindakan dan alasannya masuk ke audit log. Alasan ditulis bebas, jadi tidak dikirim ke admin demo.
+
+### `GET /api/admin/events/{id}/attendees/export`
+
+Mengunduh CSV peserta. Parameter `q` dan `attendance` (`in`, `out`, `void`) sama dengan halaman peserta. Memakai `requireAdminWrite()` meskipun `GET`, karena isinya data pribadi utuh, dan setiap unduhan tercatat di audit log. Kolom dipisah titik koma agar langsung rapi di Excel berbahasa Indonesia.
 
 ### `GET /api/cron/daily`
 

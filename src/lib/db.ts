@@ -1,6 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { withStrictSsl } from "./connection-string";
 import { getEnv } from "./env";
 
 const store = globalThis as typeof globalThis & { prisma?: PrismaClient };
@@ -12,7 +13,7 @@ const store = globalThis as typeof globalThis & { prisma?: PrismaClient };
 export function getDb() {
   store.prisma ??= new PrismaClient({
     adapter: new PrismaPg({
-      connectionString: getEnv().DATABASE_URL,
+      connectionString: withStrictSsl(getEnv().DATABASE_URL),
       // Termasuk waktu mengantre saat semua koneksi terpakai, misalnya ketika tiket diperebutkan.
       connectionTimeoutMillis: 10_000,
     }),

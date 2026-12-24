@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Icon } from "@/components/ui/icon";
 import { getAdminEvent, listCategories } from "@/features/events/admin-queries";
 import { EventForm } from "@/features/events/event-form";
@@ -41,6 +42,19 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
       <PageTitle title={event.title}>
         <StatusBadge event={event} now={now} />
       </PageTitle>
+
+      {event.status !== "DRAFT" && (
+        <div className="mb-8 flex flex-wrap gap-3">
+          {event.status === "PUBLISHED" && (
+            <ButtonLink href={`/admin/events/${event.id}/check-in`} size="small">
+              Check-in
+            </ButtonLink>
+          )}
+          <ButtonLink href={`/admin/events/${event.id}/attendees`} variant="outline" size="small">
+            Peserta
+          </ButtonLink>
+        </div>
+      )}
 
       <section aria-label="Status" className="mb-12 flex flex-wrap items-center justify-between gap-6 rounded-card bg-sunken p-5">
         {event.status === "DRAFT" ? (

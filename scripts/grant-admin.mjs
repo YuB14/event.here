@@ -2,6 +2,7 @@
 //   npm run admin:grant -- nama@email.com
 import { PrismaPg } from "@prisma/adapter-pg";
 import { config } from "dotenv";
+import { withStrictSsl } from "../src/lib/connection-string.ts";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
@@ -12,7 +13,7 @@ if (!email || !connectionString) {
   process.exit(1);
 }
 
-const db = await new PrismaPg({ connectionString }).connect();
+const db = await new PrismaPg({ connectionString: withStrictSsl(connectionString) }).connect();
 try {
   const count = await db.executeRaw({
     sql: "UPDATE users SET role = 'ADMIN', updated_at = now() WHERE email = $1 AND NOT is_demo",

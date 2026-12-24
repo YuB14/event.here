@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
+import styles from "@/components/tickets/tickets.module.css";
 import { buttonClass } from "@/components/ui/button-link";
 import { Field } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
@@ -160,24 +161,46 @@ export function OrderForm({ eventId, tickets, people }: OrderFormProps) {
         )}
       </div>
 
-      {/* Selalu terlihat: satu baris di bawah layar pada ponsel, panel samping di layar lebar. */}
-      <div
+      {/* Selalu terlihat: satu baris di bawah layar pada ponsel, tiket di samping pada layar lebar. */}
+      <section
         data-brand
-        className="sticky bottom-3 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-yellow p-3 pl-5 text-stage lg:top-24 lg:bottom-auto lg:grid lg:p-5"
+        aria-label="Ringkasan"
+        className="sticky bottom-3 z-10 rounded-card text-stage max-lg:shadow-[0_6px_24px_rgb(27_16_32/0.28)] lg:top-24 lg:bottom-auto"
       >
-        <p className="flex flex-1 flex-col font-semibold lg:flex-row lg:justify-between lg:text-lg">
-          <span>{total} tiket</span>
-          <span>Gratis</span>
-        </p>
-        <button type="submit" className={buttonClass({ variant: "dark" })} disabled={pending || total === 0}>
-          {pending ? "Memproses…" : "Ambil tiket"}
-        </button>
-        {error && (
-          <p role="alert" className="w-full font-semibold">
-            {error}
-          </p>
-        )}
-      </div>
+        <div className={`${styles.half} ${styles.summaryTop} rounded-t-cover bg-yellow px-6 pt-6 pb-5 max-lg:hidden`}>
+          <h2 className="text-2xl">Ringkasan</h2>
+          {total === 0 ? (
+            <p className="mt-3">Belum ada tiket yang dipilih.</p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {chosen.map((ticket) => (
+                <li key={ticket.id} className="flex justify-between gap-4">
+                  <span className="min-w-0 wrap-anywhere">
+                    {countOf(ticket)} × {ticket.name}
+                  </span>
+                  <span>{ticket.priceLabel}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className={`${styles.half} ${styles.summaryBottom} rounded-card bg-yellow p-3 pl-5 lg:rounded-t-none lg:rounded-b-cover lg:p-6`}>
+          <div className="gap-4 max-lg:flex max-lg:items-center max-lg:justify-between lg:grid lg:gap-5">
+            <p className="lg:flex lg:items-baseline lg:justify-between">
+              <span className="block text-sm lg:text-base">Total {total} tiket</span>
+              <span className="block font-display text-xl leading-tight font-extrabold lg:text-2xl">Gratis</span>
+            </p>
+            <button type="submit" className={`${buttonClass({ variant: "dark" })} max-lg:min-w-36`} disabled={pending || total === 0}>
+              {pending ? "Memproses…" : "Ambil tiket"}
+            </button>
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 font-semibold">
+              {error}
+            </p>
+          )}
+        </div>
+      </section>
     </form>
   );
 }

@@ -12,6 +12,8 @@ export const auditActions = {
   "ticket.create": "menambah tiket di",
   "ticket.update": "mengubah tiket di",
   "ticket.delete": "menghapus tiket di",
+  "check-in.undo": "membatalkan check-in di",
+  "attendee.export": "mengunduh daftar peserta",
   "category.create": "menambah kategori",
   "category.update": "mengubah kategori",
   "category.delete": "menghapus kategori",
@@ -22,12 +24,15 @@ export const auditActions = {
 
 export type AuditAction = keyof typeof auditActions;
 
-/** `label` tampil di riwayat dan terlihat admin demo, jadi jangan isi dengan data pribadi. */
-type Entry = { actorId: string; action: AuditAction; entityId: string; label: string };
+/**
+ * `label` tampil di riwayat dan terlihat admin demo, jadi jangan isi dengan data pribadi.
+ * `reason` ditulis bebas oleh admin, jadi tidak pernah dikirim ke admin demo.
+ */
+type Entry = { actorId: string; action: AuditAction; entityId: string; label: string; reason?: string };
 
 /** Panggil di dalam transaksi yang sama dengan perubahannya. */
-export function writeAudit(tx: Prisma.TransactionClient, { actorId, action, entityId, label }: Entry) {
+export function writeAudit(tx: Prisma.TransactionClient, { actorId, action, entityId, label, reason }: Entry) {
   return tx.auditLog.create({
-    data: { actorId, action, entityType: action.split(".")[0], entityId, metadata: { label } },
+    data: { actorId, action, entityType: action.split(".")[0], entityId, metadata: { label, ...(reason && { reason }) } },
   });
 }

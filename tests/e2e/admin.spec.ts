@@ -1,18 +1,10 @@
-import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { testEnv } from "../test-env";
+import { startAdmin } from "./helpers";
 
 test("US-10 sampai US-12: buat event, tambah tiket, terbitkan, lalu batalkan", async ({ page, browser }) => {
   const id = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-  const email = `admin-${id}@example.com`;
   const title = `Uji Admin ${id}`;
-  await page.goto("/register");
-  await page.getByLabel("Nama").fill("Admin Uji");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("sandi-uji-12345");
-  await page.getByRole("main").getByRole("button", { name: "Buat akun" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-  execFileSync("node", ["scripts/grant-admin.mjs", email], { env: { ...process.env, ...testEnv() }, stdio: "pipe" });
+  await startAdmin(page);
 
   await page.goto("/admin/events/new");
   const main = page.getByRole("main");

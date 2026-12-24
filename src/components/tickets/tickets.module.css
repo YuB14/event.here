@@ -27,6 +27,21 @@
   border-radius: 0 0 22px 22px;
 }
 
+/* Ringkasan pesanan: satu baris polos di ponsel, berbentuk tiket di layar lebar */
+.summaryTop,
+.summaryBottom {
+  --edge: -100px;
+}
+@media (min-width: 64rem) {
+  .summaryTop {
+    --edge: 100%;
+  }
+  .summaryBottom {
+    --edge: 0;
+    border-top: 3px dashed var(--color-stage);
+  }
+}
+
 /* Tiket terbit: terbuka dari lipatan */
 .unfold > * {
   transform-origin: 50% 0;

@@ -1,13 +1,5 @@
-import { randomInt } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-
-/** Setiap pengunjung punya alamat IP sendiri, karena masuk demo dibatasi 10 kali per jam per alamat. */
-async function startDemo(page: Page) {
-  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Coba sebagai customer" }).click();
-  await expect(page.getByRole("heading", { name: "Halo, Customer Demo" })).toBeVisible();
-}
+import { startDemo } from "./helpers";
 
 const noOverflow = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
@@ -48,7 +40,6 @@ test("US-05, US-07, US-08: ambil dua tiket, buka QR, lalu batalkan", async ({ pa
   const qr = main.getByRole("img", { name: /^QR tiket/ });
   await expect(qr).toBeVisible();
   expect((await qr.boundingBox())!.width).toBeGreaterThanOrEqual(240);
-  await expect(main.getByText("TIKET DEMO")).toBeVisible();
   await expect(main.getByText("Bima Contoh", { exact: true })).toBeVisible();
   await noOverflow(page);
 

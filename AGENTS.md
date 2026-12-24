@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4. Use npm; the lockfile is `package-lock.json`.
 
-Built: landing page, accounts (Better Auth, one-click demo), events with ticket types, categories and audit log (`/events`, `/admin`), free orders with QR tickets (`/dashboard`), and the daily task. Check-in and payments do not exist yet, so paid ticket types cannot be ordered. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
+Built: landing page, accounts (Better Auth, one-click demo), events with ticket types, categories and audit log (`/events`, `/admin`), free orders with QR tickets (`/dashboard`), attendee lists and QR check-in (`/admin/events/[id]`), and the daily task. Payments do not exist yet, so paid ticket types cannot be ordered. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
 
 ## Commands
 
@@ -32,6 +32,7 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/app/(account)/`: every page behind login; the shell is `src/components/dashboard/shell.tsx`. Every folder with a `page.tsx` needs its own `loading.tsx`; one in a parent folder does not cover it.
 - `src/features/<name>/`: `service.ts` (rules and writes), `queries.ts` (reads), `schema.ts` (Zod). Changes go through `/api` route handlers, not Server Actions. Record admin changes with `src/features/audit/log.ts` in the same transaction, and call `expireEvents()` after changing events.
 - `src/features/orders/`: delete orders only through `removeOrders()` in `removal.ts`, which gives the quota back. Lock rows in this order: user, event, order, ticket types by ID. Customer queries always filter by the session's user ID.
+- `src/features/check-in/`: scanning, undo, the attendee list and its CSV export. Check in only through the single conditional `UPDATE` in `service.ts`, so one ticket never succeeds twice.
 - `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.
 - `tests/`: integration and browser tests. Unit tests sit next to the code as `*.test.ts`.
 - `public/`: static files, served from `/`.

@@ -7,6 +7,17 @@ import { buttonClass } from "./button-link";
 
 type Errors = { message: string; fields?: Record<string, string[]> };
 
+/**
+ * Halaman yang ditinggalkan tetap ada di DOM, dan dialognya yang masih terbuka akan mengunci
+ * halaman berikutnya. Jadi dialog ditutup saat halamannya disembunyikan.
+ */
+export function useCloseOnLeave(ref: RefObject<HTMLDialogElement | null>) {
+  useEffect(() => {
+    const dialog = ref.current;
+    return () => dialog?.close();
+  }, [ref]);
+}
+
 /** Dialog bawaan browser: fokus terkunci di dalam dan Esc menutupnya. */
 export function useDialogRequest() {
   const router = useRouter();
@@ -64,6 +75,7 @@ type DialogProps = {
 
 export function Dialog({ title, dialogRef, onClose, children }: DialogProps) {
   const id = useId();
+  useCloseOnLeave(dialogRef);
   return (
     <dialog
       ref={dialogRef}

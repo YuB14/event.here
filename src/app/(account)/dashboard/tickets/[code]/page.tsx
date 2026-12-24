@@ -41,10 +41,7 @@ export default async function TicketPage({ params }: PageProps<"/dashboard/ticke
           </div>
           <div className={`${styles.half} ${styles.bottom} grid justify-items-center bg-white px-5 pt-6 pb-7 text-center`}>
             {qr ? (
-              <>
-                <p className="font-semibold">TIKET DEMO</p>
-                <QrCode payload={qr} label={`QR tiket ${ticket.code}`} />
-              </>
+              <QrCode payload={qr} label={`QR tiket ${ticket.code}`} />
             ) : (
               <p className="py-6 text-xl font-semibold">{ticketStatusLabel[status]}</p>
             )}

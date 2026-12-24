@@ -6,7 +6,7 @@ import { maskName } from "@/features/users/mask";
 import { auditActions, type AuditAction } from "./log";
 
 const PAGE_SIZE = 25;
-const metadataSchema = z.object({ label: z.string() }).catch({ label: "" });
+const metadataSchema = z.object({ label: z.string(), reason: z.string().optional() }).catch({ label: "" });
 
 export async function listAudit(viewer: Pick<CurrentUser, "id" | "isDemo">, page = 1, take = PAGE_SIZE) {
   const db = getDb();
@@ -20,14 +20,18 @@ export async function listAudit(viewer: Pick<CurrentUser, "id" | "isDemo">, page
   });
   const names = new Map(actors.map(({ id, name }) => [id, viewer.isDemo && id !== viewer.id ? maskName(name) : name]));
   return {
-    items: logs.map((log) => ({
-      id: log.id,
-      actor: names.get(log.actorId) ?? "Akun terhapus",
-      action: log.action,
-      text: auditActions[log.action as AuditAction] ?? log.action,
-      label: metadataSchema.parse(log.metadata).label,
-      createdAt: log.createdAt,
-    })),
+    items: logs.map((log) => {
+      const { label, reason } = metadataSchema.parse(log.metadata);
+      return {
+        id: log.id,
+        actor: names.get(log.actorId) ?? "Akun terhapus",
+        action: log.action,
+        text: auditActions[log.action as AuditAction] ?? log.action,
+        label,
+        reason: viewer.isDemo ? undefined : reason,
+        createdAt: log.createdAt,
+      };
+    }),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / take)),

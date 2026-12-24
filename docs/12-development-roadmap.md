@@ -73,9 +73,10 @@ Hasil simulasi 24 Desember 2026 (build produksi, CPU 4× lebih lambat, jaringan 
 
 ## M5. Check-in dan peserta (M)
 
-- [ ] Uji pustaka pemindai di ponsel, lalu pilih satu.
-- [ ] Pemindaian, input manual, pembatalan check-in (US-12).
-- [ ] Daftar peserta dengan penyamaran untuk admin demo, dan ekspor CSV (US-11).
+- [x] Pilih pustaka pemindai: `jsqr`.
+- [ ] Coba kamera di ponsel sungguhan setelah deployment.
+- [x] Pemindaian, input manual, pembatalan check-in (US-12).
+- [x] Daftar peserta dengan penyamaran untuk admin demo, dan ekspor CSV (US-11).
 
 **Selesai jika:** T-30 sampai T-35, T-44, T-60, dan T-61 lolos.
 
