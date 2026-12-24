@@ -130,7 +130,7 @@ export function OrderForm({ eventId, tickets, people }: OrderFormProps) {
             <h2 id="people-title" className="text-2xl">
               Data peserta
             </h2>
-            <p className="mt-2 mb-5 text-muted">Satu tiket untuk satu orang. Nama ini tampil di tiketnya.</p>
+            <p className="mt-2 mb-5 text-muted">Satu tiket untuk satu orang. Nama ini tampil di tiketnya, dan boleh rekaan.</p>
             {/* Isian yang sedang difokus tidak boleh tertutup baris kuning di bawah layar. */}
             <div className="grid gap-4 [&_input]:scroll-mb-32">
               {chosen.flatMap((ticket) =>

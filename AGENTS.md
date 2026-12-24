@@ -24,7 +24,7 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 
 ## Where things go
 
-- `src/app/`: routes, layouts, and route handlers. There is no root-level `app/` folder, even though `README.md` mentions one.
+- `src/app/`: routes, layouts, and route handlers. There is no root-level `app/` folder.
 - `src/app/globals.css`: Tailwind import and theme tokens.
 - `src/lib/`: `db.ts` (`getDb()`), `env.ts` (`getEnv()`). Never read a secret from `process.env` elsewhere.
 - `src/lib/session.ts`: `requireUser()`, `requireAdmin()` (read), `requireAdminWrite()` (change; rejects the demo admin), `requireUserWrite()` (a user changing their own data; rejects the shared demo admin), and `requirePage*()` for pages. `proxy.ts` only redirects early; it is not a security check.
@@ -33,6 +33,8 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/features/<name>/`: `service.ts` (rules and writes), `queries.ts` (reads), `schema.ts` (Zod). Changes go through `/api` route handlers, not Server Actions. Record admin changes with `src/features/audit/log.ts` in the same transaction, and call `expireEvents()` after changing events.
 - `src/features/orders/`: delete orders only through `removeOrders()` in `removal.ts`, which gives the quota back. Lock rows in this order: user, event, order, ticket types by ID. Customer queries always filter by the session's user ID.
 - `src/features/check-in/`: scanning, undo, the attendee list and its CSV export. Check in only through the single conditional `UPDATE` in `service.ts`, so one ticket never succeeds twice.
+- `next.config.ts`: security headers. A new external script, image, or API domain is blocked until its Content-Security-Policy allows it.
+- `src/app/privasi/`: the privacy notice. Update it when the app stores new personal data.
 - `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.
 - `tests/`: integration and browser tests. Unit tests sit next to the code as `*.test.ts`.
 - `public/`: static files, served from `/`.

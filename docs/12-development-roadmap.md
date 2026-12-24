@@ -82,9 +82,10 @@ Hasil simulasi 24 Desember 2026 (build produksi, CPU 4× lebih lambat, jaringan 
 
 ## Rilis 1: siap dipajang
 
-- [ ] Event contoh berbayar ditampilkan sebagai "Segera hadir", karena pembayaran belum ada.
-- [ ] Header keamanan, catatan privasi, dan pemeriksaan di [09-security-guidelines.md](09-security-guidelines.md).
-- [ ] README versi pertama (US-19), lihat daftar isinya di bawah.
+- [x] Event contoh berbayar ditampilkan sebagai "Segera hadir", karena pembayaran belum ada.
+- [x] Header keamanan dan catatan privasi (`/privasi`).
+- [ ] Pemeriksaan di [09-security-guidelines.md](09-security-guidelines.md). Sisanya: 2FA di akun pemilik.
+- [x] README versi pertama (US-19), lihat daftar isinya di bawah.
 - [ ] Deployment sesuai [11-deployment-guide.md](11-deployment-guide.md).
 - [ ] Minta satu orang mencobanya tanpa penjelasan, lalu perbaiki yang membingungkan.
 
@@ -111,7 +112,7 @@ Hasil simulasi 24 Desember 2026 (build produksi, CPU 4× lebih lambat, jaringan 
 
 ## Isi README
 
-README lama masih bawaan `create-next-app` dan diganti saat Rilis 1, ketika tangkapan layar sudah bisa diambil.
+Versi pertama ditulis saat Rilis 1. Gambarnya ada di `docs/images/`.
 
 1. Judul, satu kalimat penjelasan, tautan demo, dan keterangan "event fiktif, pembayaran simulasi".
 2. Tangkapan layar: landing page, tiket QR, dashboard admin, dan check-in. Tambahkan rekaman singkat landing page 3D dan check-in.

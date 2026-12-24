@@ -84,6 +84,15 @@ async function AuthContent({ mode, searchParams }: AuthPageProps) {
       <div className="mt-8">
         <AuthForm mode={mode} next={target ?? "/dashboard"} />
       </div>
+      {mode === "register" && (
+        <p className="mt-4 text-sm text-muted">
+          Nama dan email rekaan juga boleh. Baca{" "}
+          <Link href="/privasi" className="underline underline-offset-4">
+            catatan privasi
+          </Link>
+          .
+        </p>
+      )}
       {mode === "login" && (
         <p className="mt-4 text-sm text-muted">Lupa password? Reset lewat email tidak tersedia di situs demo ini.</p>
       )}

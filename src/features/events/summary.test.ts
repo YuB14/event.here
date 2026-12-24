@@ -72,6 +72,15 @@ describe("tiket", () => {
   ])("harga kartu: %s", (label, ticketTypes) => {
     expect(summarizeEvent({ ...event, ticketTypes }, now).priceLabel).toBe(label);
   });
+
+  it.each([
+    ["semua berbayar", [ticket], true],
+    ["ada yang gratis", [ticket, { ...ticket, price: 0 }], false],
+    ["yang gratis habis", [ticket, { ...ticket, price: 0, reservedCount: 10 }], true],
+    ["semua habis", [{ ...ticket, reservedCount: 10 }], false],
+  ])("segera hadir, %s", (_, ticketTypes, expected) => {
+    expect(summarizeEvent({ ...event, ticketTypes }, now).isComingSoon).toBe(expected);
+  });
 });
 
 describe("syarat terbit", () => {

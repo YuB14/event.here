@@ -44,7 +44,9 @@ export function EventCard({ event, base }: { event: EventSummary; base?: EventsP
       </p>
       <p className="mt-auto flex items-baseline justify-between gap-3 pt-2.5 font-semibold">
         <span>{event.priceLabel}</span>
-        {event.remaining > 0 && event.remaining < 10 ? (
+        {event.isComingSoon ? (
+          <span className="text-sm">Segera hadir</span>
+        ) : event.remaining > 0 && event.remaining < 10 ? (
           <span className="text-sm text-danger">Sisa {event.remaining}</span>
         ) : (
           <span className="text-sm font-normal text-muted">{event.category}</span>

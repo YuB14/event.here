@@ -6,7 +6,7 @@ test("landing page tampil tanpa pita demo", async ({ page }) => {
   await expect(page.getByText("Demo: pembayaran simulasi")).toHaveCount(0);
 });
 
-for (const path of ["/events", "/events/layar-tancap", "/login", "/register"]) {
+for (const path of ["/events", "/events/layar-tancap", "/login", "/register", "/privasi"]) {
   test(`T-66: label demo tampil di ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByText("Demo: pembayaran simulasi")).toBeVisible();
@@ -28,7 +28,7 @@ test("filter kategori, buka event, lalu diarahkan ke login", async ({ page }) =>
   await expect(page.getByText("Event pilihanmu: Layar Tancap Akhir Pekan")).toBeVisible();
 });
 
-for (const path of ["/", "/events", "/events/layar-tancap", "/login"]) {
+for (const path of ["/", "/events", "/events/layar-tancap", "/login", "/privasi"]) {
   test(`${path} tidak melebar ke samping`, async ({ page }) => {
   await page.goto(path);
   const overflow = await page.evaluate(
@@ -67,4 +67,39 @@ test("pilihan tema tersimpan setelah halaman dimuat ulang", async ({ page }) => 
   expect(await background()).not.toBe(light);
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
+});
+
+test("header keamanan ada di halaman, API, dan berkas statis", async ({ request }) => {
+  for (const path of ["/", "/login", "/api/health", "/events/kota.svg"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"], path).not.toContain("unsafe-eval");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    expect(headers["permissions-policy"], path).toContain("camera=(self)");
+  }
+});
+
+test.describe("dengan gerakan", () => {
+  // Adegan 3D ikut dimuat, karena paling mungkin terhalang aturan.
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("Content-Security-Policy tidak memblokir isi situs sendiri", async ({ page }) => {
+    const blocked: string[] = [];
+    page.on("console", (message) => {
+      if (/content.security.policy/i.test(message.text())) blocked.push(message.text());
+    });
+    for (const path of ["/", "/events", "/events/layar-tancap", "/privasi"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    }
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(blocked).toEqual([]);
+  });
+});
+
+test("event berbayar ditandai segera hadir", async ({ page }) => {
+  await page.goto("/events?q=Senja+Bersuara");
+  await expect(page.getByRole("main").getByRole("listitem").getByText("Segera hadir")).toBeVisible();
 });

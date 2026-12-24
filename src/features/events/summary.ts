@@ -59,6 +59,7 @@ export function summarizeEvent(event: EventFacts, now: Date) {
   const { startsAt, endsAt, timezone, ticketTypes } = event;
   const isOnline = event.venueType === "ONLINE";
   const day = { weekday: "short", day: "numeric", month: "short" } as const;
+  const available = ticketTypes.filter((ticket) => ticketState(ticket, now) === "AVAILABLE");
   return {
     slug: event.slug,
     title: event.title,
@@ -74,9 +75,9 @@ export function summarizeEvent(event: EventFacts, now: Date) {
     startLabel: `${formatDate(startsAt, timezone, day)}, ${formatTime(startsAt, timezone)}`,
     endLabel: formatDate(endsAt, timezone, day),
     priceLabel: priceLabel(ticketTypes, now),
-    remaining: ticketTypes
-      .filter((ticket) => ticketState(ticket, now) === "AVAILABLE")
-      .reduce((sum, ticket) => sum + ticket.quota - ticket.reservedCount, 0),
+    remaining: available.reduce((sum, ticket) => sum + ticket.quota - ticket.reservedCount, 0),
+    /** Hanya ada tiket berbayar, dan pembayaran baru ada di M6. */
+    isComingSoon: available.length > 0 && available.every((ticket) => ticket.price > 0),
   };
 }
 

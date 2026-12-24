@@ -21,6 +21,9 @@ export function SiteFooter() {
         <Link href="/login" className="py-3 text-white underline">
           Masuk
         </Link>
+        <Link href="/privasi" className="py-3 text-white underline">
+          Privasi
+        </Link>
         <ThemeToggle className="text-white hover:bg-white/10" />
       </div>
     </footer>

@@ -156,7 +156,7 @@ function LiveCard({ event, duplicate }: { event: EventSummary; duplicate: boolea
           <p className="mt-3 flex justify-between gap-4 font-semibold">
             <span>{event.priceLabel}</span>
             <span aria-hidden="true" className="text-yellow">
-              Ambil tiket
+              {event.isComingSoon ? "Segera hadir" : "Ambil tiket"}
             </span>
           </p>
         </div>

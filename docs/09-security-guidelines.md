@@ -85,9 +85,10 @@ Penghitung harus disimpan di database atau Redis. Memori aplikasi tidak bisa dia
 ## 8. Unggahan dan header
 
 - Gambar: hanya admin; JPEG, PNG, atau WebP; maksimal 5 MB; nama file acak; SVG ditolak.
-- Header: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
+- Header diatur di `next.config.ts`: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. `Strict-Transport-Security` dikirim Vercel.
+- CSP mengizinkan script yang ditulis langsung di halaman (`'unsafe-inline'`). Alternatifnya, nonce, mengharuskan setiap halaman dibuat ulang per permintaan dan tidak cocok dengan Cache Components. Perlindungan utama terhadap XSS tetap React, yang mengamankan semua teks.
 - `Permissions-Policy` hanya mengizinkan kamera untuk situs sendiri.
-- CSP perlu mengizinkan domain Midtrans Snap. Mulai dengan mode *report-only*, uji pembayaran sandbox, baru diberlakukan.
+- Saat M6, CSP perlu mengizinkan domain Midtrans Snap. Coba dulu dengan mode *report-only*.
 - Webhook dan cron tidak memakai cookie. Route handler lain yang mengubah data harus memeriksa header `Origin` (sudah dilakukan `route()`).
 
 ## 9. Rahasia
@@ -102,7 +103,7 @@ Penghitung harus disimpan di database atau Redis. Memori aplikasi tidak bisa dia
 Aplikasi menyimpan nama dan email, sehingga UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi perlu diperhatikan. Bagian ini adalah panduan teknis, bukan nasihat hukum.
 
 - Kumpulkan hanya data yang diperlukan.
-- Sediakan halaman catatan privasi yang singkat: data apa yang disimpan, berapa lama, dan cara meminta penghapusan.
+- Catatan privasi ada di `/privasi`: data apa yang disimpan, berapa lama, dan cara menghapusnya. Perbarui saat data yang disimpan berubah.
 - Formulir peserta untuk akun demo sudah terisi nama rekaan. Sarankan pengunjung tidak memasukkan data asli.
 - Jangan menulis email, nama, token, atau isi QR ke log.
 - Akun demo dan pesanannya dihapus setelah 24 jam; pesanan event contoh dihapus setelah event selesai.
@@ -118,9 +119,9 @@ Aplikasi menyimpan nama dan email, sehingga UU No. 27 Tahun 2022 tentang Pelindu
 
 ## 12. Pemeriksaan sebelum rilis
 
-- [ ] Setiap action dan endpoint punya tes untuk pengunjung, customer lain, dan admin.
-- [ ] `npm audit` ditinjau dan pembaruan keamanan dipasang.
-- [ ] Tidak ada rahasia di repository atau bundle browser.
+- [x] Setiap action dan endpoint punya tes untuk pengunjung, customer lain, dan admin.
+- [x] `npm audit` ditinjau dan pembaruan keamanan dipasang. 24 Desember 2026: 0 kerentanan.
+- [x] Tidak ada rahasia di repository atau bundle browser. 24 Desember 2026: seluruh riwayat Git dan `.next/static` dicocokkan dengan isi `.env.local`.
 - [ ] 2FA aktif di akun Vercel, database, Midtrans, dan GitHub milik pemilik proyek.
-- [ ] Semua perubahan sudah dicoba dengan admin demo dan ditolak server.
-- [ ] Respons jaringan untuk admin demo tidak memuat nama atau email utuh.
+- [x] Semua perubahan sudah dicoba dengan admin demo dan ditolak server.
+- [x] Respons jaringan untuk admin demo tidak memuat nama atau email utuh.
