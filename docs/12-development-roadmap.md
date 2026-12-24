@@ -19,12 +19,14 @@ flowchart LR
 
 ## M0. Fondasi (M)
 
-- [ ] Pasang Prisma 7, PostgreSQL, Zod, Vitest, dan Playwright; naikkan `@types/node` ke versi 24.
-- [ ] Struktur folder, validasi environment variables, `.env.example`.
+- [x] Pasang Prisma 7, Zod, Vitest, dan Playwright; naikkan `@types/node` ke versi 24.
+- [x] Buat database PostgreSQL dan isi `.env.local`.
+- [x] Struktur folder, validasi environment variables, `.env.example`.
 - [ ] Token desain, komponen UI dasar, metadata dan `lang="id"`.
-- [ ] Label demo di layout utama (US-16).
-- [ ] CI dan deployment preview.
-- [ ] Perbarui `AGENTS.md` sesuai teknologi baru.
+- [x] Label demo di layout utama (US-16).
+- [x] CI di GitHub Actions.
+- [ ] Deployment di Vercel.
+- [x] Perbarui `AGENTS.md` sesuai teknologi baru.
 
 **Selesai jika:** aplikasi kosong ter-deploy, terhubung ke database, CI lolos, dan T-66 lolos.
 

@@ -1,0 +1,11 @@
+// Tabel ditambahkan bertahap sesuai docs/07-database-design.md, mulai dari M1.
+// Setelah mengubah berkas ini: npm run db:migrate
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

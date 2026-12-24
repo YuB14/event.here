@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4. Use npm; the lockfile is `package-lock.json`.
 
-Only the landing page is built. It shows sample events from `src/features/events/sample-events.ts`, and `/login` and `/register` are placeholders. There is no database, auth, or test runner yet. Don't assume one exists, and ask before adding a dependency. The plan is in `docs/`; `design/` is a static prototype, not app code.
+Only the landing page is built. It shows sample events from `src/features/events/sample-events.ts`, and `/login` and `/register` are placeholders. PostgreSQL is wired up through Prisma 7, but the schema has no models yet, and there is no auth. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
 
 ## Commands
 
@@ -10,15 +10,22 @@ Only the landing page is built. It shows sample events from `src/features/events
 | --- | --- |
 | Dev server (http://localhost:3000) | `npm run dev` |
 | Lint | `npm run lint` |
-| Type check | `npx next typegen && npx tsc --noEmit` |
+| Type check | `npm run typecheck` |
+| Unit tests | `npm test` |
+| Integration tests (needs `TEST_DATABASE_URL`) | `npm run test:integration` |
+| Browser tests (run the build first) | `npm run test:e2e` |
+| Create and apply a migration | `npm run db:migrate` |
 | Production build | `npm run build` |
 
-Before calling a code change done, run lint and the type check. Also run the build when you change routing, caching, or config. Report any failure with its output.
+Before calling a code change done, run lint, the type check, and the unit tests. Also run the build when you change routing, caching, or config. Report any failure with its output.
 
 ## Where things go
 
 - `src/app/`: routes, layouts, and route handlers. There is no root-level `app/` folder, even though `README.md` mentions one.
 - `src/app/globals.css`: Tailwind import and theme tokens.
+- `src/lib/`: `db.ts` (`getDb()`), `env.ts` (`getEnv()`). Never read a secret from `process.env` elsewhere.
+- `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.
+- `tests/`: integration and browser tests. Unit tests sit next to the code as `*.test.ts`.
 - `public/`: static files, served from `/`.
 - `@/*` resolves to `src/*`. Use it instead of long relative imports.
 
@@ -41,7 +48,7 @@ Before calling a code change done, run lint and the type check. Also run the bui
 
 ## Boundaries
 
-- Never commit `.env*` files or secrets. Only variables prefixed `NEXT_PUBLIC_` reach the browser, so never put a secret in one.
+- Never commit `.env*` files or secrets, except `.env.example`, which lists names only. Only variables prefixed `NEXT_PUBLIC_` reach the browser, so never put a secret in one.
 - Don't edit generated files: `.next/`, `next-env.d.ts`, or the marked Next.js blocks below, which `next dev` rewrites. Put project rules above them.
 
 <!-- BEGIN:nextjs-agent-rules -->

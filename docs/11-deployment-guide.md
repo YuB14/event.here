@@ -1,6 +1,6 @@
 # 11. Panduan Deployment
 
-Target: Vercel Hobby dengan PostgreSQL terkelola dan Midtrans sandbox. Panduan ini berlaku setelah fondasi di milestone M0 dibuat; Prisma dan layanan lain belum terpasang di proyek saat ini.
+Target: Vercel Hobby dengan PostgreSQL terkelola dan Midtrans sandbox. Prisma, tes, dan CI sudah terpasang; database dan Vercel belum dibuat.
 
 ## 1. Lingkungan
 
@@ -26,6 +26,7 @@ Preview tidak boleh terhubung ke database demo yang online.
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Ya | M0 | Koneksi pooled untuk aplikasi |
 | `DIRECT_DATABASE_URL` | Ya | M0 | Koneksi langsung untuk migrasi |
+| `TEST_DATABASE_URL` | Ya | M0 | Database terpisah khusus tes integrasi, hanya lokal dan CI |
 | `BETTER_AUTH_SECRET` | Ya | M1 | Acak, minimal 32 byte |
 | `BETTER_AUTH_URL` | Tidak | M1 | URL aplikasi |
 | `BLOB_READ_WRITE_TOKEN` | Ya | M2 | Dari Vercel Blob |
@@ -57,12 +58,14 @@ npx prisma db seed
 npm run dev
 ```
 
+Isi `.env.local` lebih dulu. Tanpa Neon, `npx prisma dev` menjalankan PostgreSQL lokal sementara dan mencetak alamatnya. Perintah migrasi dan seed baru berguna setelah ada tabel di M1.
+
 Webhook Midtrans tidak bisa dikirim ke `localhost`. Gunakan tunnel HTTPS (alamat publik sementara yang diteruskan ke komputer), atau andalkan pemeriksaan status saat halaman pesanan dibuka.
 
 ## 5. Deployment pertama
 
 1. Dorong repository ke GitHub, lalu impor di Vercel.
-2. Pastikan branch produksi benar. Repository lokal saat ini memakai `master`.
+2. Pastikan branch produksi benar. Repository ini memakai `main`.
 3. Atur Node.js ke versi 24 di pengaturan proyek.
 4. Isi environment variables untuk Preview dan Production.
 5. Jalankan migrasi dan seed ke database demo, lalu deploy.
