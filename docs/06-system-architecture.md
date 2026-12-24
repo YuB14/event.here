@@ -93,7 +93,7 @@ Dalam satu transaksi database (semua berhasil atau semua batal):
 4. Tambah `reserved_count` dengan satu perintah `UPDATE` bersyarat. Ini penentu akhirnya: jika tidak ada baris berubah, tiket habis atau tidak dijual.
 5. Simpan pesanan beserta harga saat itu. Jika gratis, terbitkan tiket.
 
-Token Midtrans diminta **setelah** transaksi selesai, supaya database tidak terkunci selama menunggu jaringan. Jika permintaan gagal, pesanan tetap ada dan customer dapat mencoba lagi.
+Halaman bayar diminta ke Midtrans saat customer menekan tombol Bayar, di luar transaksi, supaya database tidak terkunci selama menunggu jaringan. Customer diarahkan ke halaman Midtrans (*redirect*), bukan jendela pop-up. Jadi tidak ada script pihak luar di situs ini, dan Content-Security-Policy tidak perlu dilonggarkan. Jika permintaan gagal, pesanan tetap ada dan customer dapat mencoba lagi.
 
 ### Menerima pembayaran
 
@@ -105,9 +105,10 @@ sequenceDiagram
     participant D as Database
     C->>A: Buat pesanan
     A->>D: Tahan kuota dan simpan pesanan
-    A->>M: Minta token Snap
-    M-->>A: Token
-    A-->>C: Buka Snap
+    C->>A: Tekan Bayar
+    A->>M: Minta halaman bayar
+    M-->>A: Alamat halaman bayar
+    A-->>C: Arahkan ke Midtrans
     C->>M: Bayar
     M->>A: Webhook
     A->>A: Periksa signature
@@ -125,15 +126,15 @@ sequenceDiagram
 
 ### Pesanan kedaluwarsa dan rekonsiliasi
 
-Pesanan diperiksa saat dibutuhkan (*lazy expiration*), bukan menunggu jadwal. Fungsi `settleOverdueOrder()` menanyakan status ke Midtrans untuk pesanan yang lewat batas waktu ditambah toleransi 5 menit. Jika sudah dibayar, pesanan dikonfirmasi; jika belum, pesanan menjadi `EXPIRED` dan kuota kembali. Jika Midtrans tidak bisa dihubungi, pesanan dibiarkan.
+Pesanan diperiksa saat dibutuhkan (*lazy expiration*), bukan menunggu jadwal. Fungsi `checkOrder()` menanyakan status ke Midtrans untuk pesanan yang lewat batas waktu ditambah toleransi 5 menit. Jika sudah dibayar, pesanan dikonfirmasi; jika belum, pesanan menjadi `EXPIRED` dan kuota kembali. Jika Midtrans tidak bisa dihubungi, pesanan dibiarkan.
 
 Fungsi yang sama dipanggil dari tiga tempat:
 
-1. Halaman pesanan, saat pemiliknya membukanya. Halaman ini juga menanyakan status pesanan yang belum kedaluwarsa, sehingga webhook yang hilang tetap tertangani.
+1. Halaman pesanan, selama pemiliknya membukanya (`PATCH` dengan `action: "sync"`). Halaman ini juga menanyakan status pesanan yang belum kedaluwarsa, sehingga webhook yang hilang tetap tertangani.
 2. `createOrder`, saat kuota tidak cukup: selesaikan beberapa pesanan terlambat untuk event itu, lalu coba sekali lagi. Panggilan ke Midtrans terjadi di luar transaksi database.
 3. Tugas harian, untuk sisanya.
 
-Halaman detail tidak menghitung pesanan terlambat sebagai kuota terpakai. Tanpa aturan ini, tiket akan tampil habis dan tidak ada yang bisa memicu pembebasan kuotanya.
+Daftar event, halaman detail, dan formulir pesanan tidak menghitung pesanan terlambat sebagai kuota terpakai. Tanpa aturan ini, tiket akan tampil habis dan tidak ada yang bisa memicu pembebasan kuotanya.
 
 ### QR dan check-in
 

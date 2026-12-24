@@ -32,7 +32,7 @@ test("US-11, US-12: pindai QR, ketik kode, batalkan check-in, dan unduh peserta"
   // Dua tiket: satu untuk kamera, satu untuk kode.
   const shop = buyer.getByRole("main");
   await buyer.goto("/dashboard/events/pasar-rasa/register");
-  await shop.getByRole("button", { name: "Tambah tiket Masuk" }).click();
+  await shop.getByRole("button", { name: "Tambah tiket Masuk" }).click({ clickCount: 2 });
   await shop.getByRole("button", { name: "Ambil tiket" }).click();
   await expect(shop.getByRole("heading", { name: "2 tiketmu sudah terbit" })).toBeVisible();
   const links = await shop.getByRole("article").getByRole("link").evaluateAll((all) => all.map((link) => link.getAttribute("href")!));

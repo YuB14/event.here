@@ -31,9 +31,8 @@ Preview tidak boleh terhubung ke database demo yang online.
 | `BETTER_AUTH_URL` | Tidak | M1 | URL aplikasi. Boleh kosong: otomatis di Vercel, `localhost:3000` di laptop |
 | `CRON_SECRET` | Ya | M2 | Acak, minimal 16 karakter. Tanpa ini tugas harian ditolak |
 | `TICKET_QR_SECRET` | Ya | M4 | Acak, minimal 32 byte. Wajib: tanpa ini build gagal. Jika diganti, semua QR lama tidak berlaku |
-| `MIDTRANS_SERVER_KEY` | Ya | M6 | Kunci sandbox untuk memanggil API |
-| `MIDTRANS_SIGNATURE_SECRET_KEY` | Ya | M6 | Kunci sandbox untuk memeriksa webhook |
-| `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | Tidak | M6 | Kunci sandbox untuk Snap di browser |
+| `MIDTRANS_SERVER_KEY` | Ya | M6 | Kunci sandbox untuk memanggil API. Jika kosong, tiket berbayar tampil "Segera hadir" |
+| `MIDTRANS_SIGNATURE_SECRET_KEY` | Ya | M6 | "Signature Secret Key" sandbox untuk memeriksa webhook. Tidak diperlukan di laptop |
 | `EMAIL_ENABLED` | Tidak | Opsional | Bawaan `false` |
 | `EMAIL_API_KEY` | Ya | Opsional | Wajib jika email aktif |
 | `EMAIL_FROM` | Tidak | Opsional | Wajib jika email aktif |
@@ -59,7 +58,7 @@ npm run dev
 
 Isi `.env.local` lebih dulu. Tanpa Neon, `npx prisma dev` menjalankan PostgreSQL lokal sementara dan mencetak alamatnya.
 
-Webhook Midtrans tidak bisa dikirim ke `localhost`. Gunakan tunnel HTTPS (alamat publik sementara yang diteruskan ke komputer), atau andalkan pemeriksaan status saat halaman pesanan dibuka.
+Webhook Midtrans tidak bisa dikirim ke `localhost`. Di laptop, status pembayaran diperiksa lewat halaman pesanan yang terbuka, jadi alurnya tetap bisa dicoba sampai selesai.
 
 ## 5. Deployment pertama
 
@@ -70,7 +69,7 @@ Webhook Midtrans tidak bisa dikirim ke `localhost`. Gunakan tunnel HTTPS (alamat
 5. Jalankan migrasi dan seed ke database demo, lalu deploy.
 6. Isi `BETTER_AUTH_URL` hanya jika alamat otomatis dari Vercel tidak cocok, lalu deploy ulang.
 7. Buat akun di `/register`, lalu jadikan admin dengan `npm run admin:grant -- email@kamu.com`. Jangan memakai kata sandi yang sama dengan layanan lain.
-8. Mulai M6: di Dashboard Midtrans mode Sandbox, atur Notification URL ke `https://<alamat>/api/webhooks/midtrans`.
+8. Isi kedua kunci Midtrans dari Dashboard mode Sandbox, menu Settings > Access Keys. Alamat webhook dikirim otomatis bersama setiap transaksi.
 9. Lakukan pemeriksaan di bagian 8.
 
 ## 6. Cron

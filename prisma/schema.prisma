@@ -224,9 +224,10 @@ model Order {
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  event Event       @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  items OrderItem[]
+  user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event    Event       @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt(sort: Desc)])
@@ -279,6 +280,82 @@ model Ticket {
   @@unique([orderItemId, sequence])
   @@index([eventId, status, checkedInAt])
   @@map("tickets")
+}
+
+// ---------- M6: pembayaran simulasi ----------
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  COMPLETED
+}
+
+/// Satu percobaan membayar. Percobaan baru hanya dibuat jika halaman bayar sebelumnya gagal didapat.
+model Payment {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  orderId         String        @map("order_id") @db.Uuid
+  /// `<nomor pesanan>-<percobaan>`, karena Midtrans menolak nomor yang sama.
+  midtransOrderId String        @unique @map("midtrans_order_id")
+  transactionId   String?       @map("transaction_id")
+  paymentType     String?       @map("payment_type")
+  amount          Int
+  status          PaymentStatus @default(CREATED)
+  /// Halaman bayar di Midtrans. Kosong jika belum berhasil didapat.
+  redirectUrl     String?       @map("redirect_url")
+  paidAt          DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order         Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  notifications PaymentNotification[]
+  refund        Refund?
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+/// Webhook dengan tanda tangan yang benar.
+model PaymentNotification {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  paymentId         String    @map("payment_id") @db.Uuid
+  transactionStatus String    @map("transaction_status")
+  payload           Json
+  processedAt       DateTime? @map("processed_at") @db.Timestamptz(3)
+  /// Alasan statusnya tidak diterapkan, untuk ditelusuri admin.
+  error             String?
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@map("payment_notifications")
+}
+
+/// Simulasi: tidak ada uang yang berpindah.
+model Refund {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  paymentId   String       @unique @map("payment_id") @db.Uuid
+  amount      Int
+  status      RefundStatus @default(PENDING)
+  reason      String
+  reference   String?
+  /// Bukan foreign key, agar catatan tetap ada setelah akun admin dihapus.
+  processedBy String?      @map("processed_by")
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@map("refunds")
 }
 
 /// Hanya ditambah. `actorId` sengaja bukan foreign key agar catatan tetap utuh

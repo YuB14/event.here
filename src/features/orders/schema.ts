@@ -30,4 +30,4 @@ export const createOrderSchema = z.object({
 });
 export type CreateOrderInput = z.output<typeof createOrderSchema>;
 
-export const orderActionSchema = z.object({ action: z.literal("cancel") });
+export const orderActionSchema = z.object({ action: z.enum(["cancel", "pay", "sync"]) });

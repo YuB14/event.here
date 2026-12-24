@@ -88,7 +88,7 @@ Penghitung harus disimpan di database atau Redis. Memori aplikasi tidak bisa dia
 - Header diatur di `next.config.ts`: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. `Strict-Transport-Security` dikirim Vercel.
 - CSP mengizinkan script yang ditulis langsung di halaman (`'unsafe-inline'`). Alternatifnya, nonce, mengharuskan setiap halaman dibuat ulang per permintaan dan tidak cocok dengan Cache Components. Perlindungan utama terhadap XSS tetap React, yang mengamankan semua teks.
 - `Permissions-Policy` hanya mengizinkan kamera untuk situs sendiri.
-- Saat M6, CSP perlu mengizinkan domain Midtrans Snap. Coba dulu dengan mode *report-only*.
+- Pembayaran memakai pengalihan ke halaman Midtrans, jadi CSP tidak perlu mengizinkan domain atau script dari luar.
 - Webhook dan cron tidak memakai cookie. Route handler lain yang mengubah data harus memeriksa header `Origin` (sudah dilakukan `route()`).
 
 ## 9. Rahasia

@@ -11,6 +11,9 @@ type Options = { body?: unknown; params?: object; origin?: string | null; path?:
 /** Pesanan menahan penghapusan event dan pengguna, jadi dikosongkan lebih dulu. */
 export async function clearData() {
   const db = getDb();
+  await db.refund.deleteMany();
+  await db.paymentNotification.deleteMany();
+  await db.payment.deleteMany();
   await db.ticket.deleteMany();
   await db.orderItem.deleteMany();
   await db.order.deleteMany();

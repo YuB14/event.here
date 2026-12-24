@@ -28,7 +28,7 @@ export async function releaseQuota(tx: Tx, orderIds: string[]) {
   }
 }
 
-/** Menghapus pesanan beserta tiketnya, dari tabel anak ke induk. */
+/** Menghapus pesanan beserta pembayaran dan tiketnya, dari tabel anak ke induk. */
 export async function removeOrders(tx: Tx, owner: { userIds: string[] } | { eventId: string }) {
   const locked =
     "eventId" in owner
@@ -39,6 +39,10 @@ export async function removeOrders(tx: Tx, owner: { userIds: string[] } | { even
   if (locked.length === 0) return 0;
   const ids = locked.map(({ id }) => id);
   await releaseQuota(tx, ids);
+  const ofOrders = { order: { id: { in: ids } } };
+  await tx.refund.deleteMany({ where: { payment: ofOrders } });
+  await tx.paymentNotification.deleteMany({ where: { payment: ofOrders } });
+  await tx.payment.deleteMany({ where: ofOrders });
   await tx.ticket.deleteMany({ where: { orderItem: { orderId: { in: ids } } } });
   await tx.orderItem.deleteMany({ where: { orderId: { in: ids } } });
   await tx.order.deleteMany({ where: { id: { in: ids } } });

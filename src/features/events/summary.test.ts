@@ -30,7 +30,7 @@ const event = {
 
 describe("waktu", () => {
   it("T-52: menampilkan jam menurut zona event, bukan perangkat", () => {
-    expect(summarizeEvent(event, now).startLabel).toBe("Jum, 25 Des, 06.00 WITA");
+    expect(summarizeEvent(event, now, true).startLabel).toBe("Jum, 25 Des, 06.00 WITA");
   });
 
   it("isian formulir bolak-balik tanpa bergeser", () => {
@@ -70,7 +70,7 @@ describe("tiket", () => {
     ["Segera dibuka", [{ ...ticket, salesStartAt: at("2026-12-25T00:00:00Z") }]],
     ["Ditutup", []],
   ])("harga kartu: %s", (label, ticketTypes) => {
-    expect(summarizeEvent({ ...event, ticketTypes }, now).priceLabel).toBe(label);
+    expect(summarizeEvent({ ...event, ticketTypes }, now, true).priceLabel).toBe(label);
   });
 
   it.each([
@@ -79,7 +79,8 @@ describe("tiket", () => {
     ["yang gratis habis", [ticket, { ...ticket, price: 0, reservedCount: 10 }], true],
     ["semua habis", [{ ...ticket, reservedCount: 10 }], false],
   ])("segera hadir, %s", (_, ticketTypes, expected) => {
-    expect(summarizeEvent({ ...event, ticketTypes }, now).isComingSoon).toBe(expected);
+    expect(summarizeEvent({ ...event, ticketTypes }, now, false).isComingSoon).toBe(expected);
+    expect(summarizeEvent({ ...event, ticketTypes }, now, true).isComingSoon).toBe(false);
   });
 });
 

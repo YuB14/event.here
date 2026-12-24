@@ -22,6 +22,11 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...valid, DATABASE_URL })).toThrow("DATABASE_URL belum diisi");
   });
 
+  it("kunci Midtrans boleh kosong, tetapi tidak boleh asal", () => {
+    expect(parseEnv({ ...valid, MIDTRANS_SERVER_KEY: "" }).MIDTRANS_SERVER_KEY).toBeUndefined();
+    expect(() => parseEnv({ ...valid, MIDTRANS_SERVER_KEY: "pendek" })).toThrow("MIDTRANS_SERVER_KEY minimal 16 karakter");
+  });
+
   it("tidak membocorkan nilai yang salah", () => {
     expect(() => parseEnv({ DATABASE_URL: "mysql://rahasia", BETTER_AUTH_SECRET: "rahasia" })).toThrow(
       expect.objectContaining({ message: expect.not.stringContaining("rahasia") }),

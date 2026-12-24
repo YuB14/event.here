@@ -59,7 +59,7 @@ flowchart TD
     H --> I{Total Rp0?}
     I -- Ya --> J[Tiket terbit di dashboard]
     I -- Tidak --> K[Halaman pesanan: bayar dalam 60 menit]
-    K --> L[Midtrans Snap sandbox: pembayaran simulasi]
+    K --> L[Halaman bayar Midtrans sandbox: pembayaran simulasi]
     L --> M{Status dari Midtrans}
     M -- Berhasil --> J
     M -- Menunggu --> K

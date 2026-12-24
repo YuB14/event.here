@@ -75,11 +75,3 @@ test("T-45: tautan event online tidak ada di halaman sebelum punya tiket", async
   await main.getByRole("article").getByRole("link").click();
   await expect(main.getByRole("link", { name: "Buka ruang online" })).toHaveAttribute("href", /ruang-daring/);
 });
-
-test("tiket berbayar belum bisa diambil", async ({ page }) => {
-  await startDemo(page);
-  await page.goto("/dashboard/events/senja-bersuara");
-  await expect(page.getByRole("main").getByText("Tiket berbayar belum bisa dibeli.")).toBeVisible();
-  await page.goto("/dashboard/events/senja-bersuara/register");
-  await expect(page.getByRole("heading", { name: "Tidak ada tiket yang bisa kamu ambil" })).toBeVisible();
-});

@@ -2,10 +2,12 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { eventPhase, formatPrice, ticketState } from "@/features/events/summary";
 import { formatDate, formatFull, formatTime } from "@/features/events/time";
+import { withoutOverdue } from "@/features/payments/overdue";
+import { overdueBefore } from "@/features/payments/rules";
 import { qrPayload } from "@/features/tickets/qr-payload";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { holdsQuota } from "./removal";
+import { paymentsReady } from "@/lib/midtrans";
 import { MAX_PER_ORDER } from "./schema";
 import { cancelProblem } from "./service";
 
@@ -167,6 +169,8 @@ export async function getMyOrder(userId: string, orderNumber: string) {
       status: true,
       totalAmount: true,
       createdAt: true,
+      expiresAt: true,
+      payments: { select: { refund: { select: { reason: true, status: true } } } },
       event: { select: eventColumns },
       items: {
         select: {
@@ -192,6 +196,12 @@ export async function getMyOrder(userId: string, orderNumber: string) {
     status: row.status,
     total: formatPrice(row.totalAmount),
     createdLabel: formatFull(row.createdAt, row.event.timezone),
+    /** Hanya saat menunggu pembayaran. */
+    unpaid:
+      row.status === "PENDING_PAYMENT" && row.expiresAt
+        ? { deadline: row.expiresAt.getTime(), deadlineLabel: formatTime(row.expiresAt, row.event.timezone), now: now.getTime() }
+        : null,
+    refundReason: row.payments.find(({ refund }) => refund)?.refund?.reason ?? null,
     event,
     items: row.items.map(({ id, ticketName, unitPrice, quantity }) => ({
       id,
@@ -213,7 +223,7 @@ export async function getMyOrder(userId: string, orderNumber: string) {
 /** Isi formulir pendaftaran. Tidak lewat cache, agar sisa tiketnya terbaru. */
 export async function getOrderForm(userId: string, slug: string) {
   const now = new Date();
-  const event = await getDb().event.findFirst({
+  const found = await getDb().event.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: {
       ...eventColumns,
@@ -221,10 +231,17 @@ export async function getOrderForm(userId: string, slug: string) {
       ticketTypes: { where: { isActive: true }, orderBy: [{ price: "asc" }, { id: "asc" }] },
     },
   });
-  if (!event) return null;
+  if (!found) return null;
+  const [event] = await withoutOverdue([found], now);
   const owned = await getDb().orderItem.groupBy({
     by: ["ticketTypeId"],
-    where: { order: { userId, eventId: event.id, status: holdsQuota } },
+    where: {
+      order: {
+        userId,
+        eventId: event.id,
+        OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", expiresAt: { gte: overdueBefore(now) } }],
+      },
+    },
     _sum: { quantity: true },
   });
   const tickets = event.ticketTypes.map((ticket) => {
@@ -238,7 +255,7 @@ export async function getOrderForm(userId: string, slug: string) {
           ? `Dibuka ${formatFull(ticket.salesStartAt, event.timezone)}`
           : state === "CLOSED"
             ? "Penjualan ditutup"
-            : ticket.price > 0
+            : ticket.price > 0 && !paymentsReady()
               ? "Segera hadir"
               : allowance <= 0
                 ? `Kamu sudah mencapai batas ${ticket.maxPerUser} tiket`
@@ -247,6 +264,7 @@ export async function getOrderForm(userId: string, slug: string) {
       id: ticket.id,
       name: ticket.name,
       description: ticket.description,
+      price: ticket.price,
       priceLabel: formatPrice(ticket.price),
       note: problem ?? `Tersisa ${left}. Maksimal ${Math.min(allowance, MAX_PER_ORDER)} untukmu.`,
       max: problem || event.endsAt <= now ? 0 : Math.min(left, allowance, MAX_PER_ORDER),

@@ -91,9 +91,10 @@ Hasil simulasi 24 Desember 2026 (build produksi, CPU 4× lebih lambat, jaringan 
 
 ## M6. Pembayaran sandbox (L)
 
-- [ ] Midtrans Snap sandbox, peringatan simulasi, dan halaman pesanan (US-06).
-- [ ] Webhook, konfirmasi idempotent, pembayaran terlambat.
-- [ ] Pemeriksaan pesanan kedaluwarsa saat dibutuhkan.
+- [x] Midtrans Snap sandbox, peringatan simulasi, dan halaman pesanan (US-06).
+- [x] Webhook, konfirmasi idempotent, pembayaran terlambat.
+- [x] Pemeriksaan pesanan kedaluwarsa saat dibutuhkan.
+- [ ] Dicoba dengan sandbox sungguhan untuk minimal tiga metode.
 
 **Selesai jika:** T-10 sampai T-19 dan T-21 sampai T-23 lolos, serta sandbox berhasil untuk minimal tiga metode.
 

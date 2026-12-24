@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4. Use npm; the lockfile is `package-lock.json`.
 
-Built: landing page, accounts (Better Auth, one-click demo), events with ticket types, categories and audit log (`/events`, `/admin`), free orders with QR tickets (`/dashboard`), attendee lists and QR check-in (`/admin/events/[id]`), and the daily task. Payments do not exist yet, so paid ticket types cannot be ordered. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
+Built: landing page, accounts (Better Auth, one-click demo), events with ticket types, categories and audit log (`/events`, `/admin`), free orders with QR tickets (`/dashboard`), attendee lists and QR check-in (`/admin/events/[id]`), paid orders through the Midtrans **sandbox**, and the daily task. Without `MIDTRANS_SERVER_KEY`, paid tickets show "Segera hadir" and cannot be ordered. Admin refunds do not exist yet. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
 
 ## Commands
 
@@ -28,10 +28,12 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/app/globals.css`: Tailwind import and theme tokens.
 - `src/lib/`: `db.ts` (`getDb()`), `env.ts` (`getEnv()`). Never read a secret from `process.env` elsewhere.
 - `src/lib/session.ts`: `requireUser()`, `requireAdmin()` (read), `requireAdminWrite()` (change; rejects the demo admin), `requireUserWrite()` (a user changing their own data; rejects the shared demo admin), and `requirePage*()` for pages. `proxy.ts` only redirects early; it is not a security check.
-- `src/lib/api.ts`: wrap every route handler of ours in `route()` and parse bodies with `readBody()`.
+- `src/lib/api.ts`: wrap every route handler of ours in `route()` and parse bodies with `readBody()`. `fromOutside` is only for webhooks that check a signature.
 - `src/app/(account)/`: every page behind login; the shell is `src/components/dashboard/shell.tsx`. Every folder with a `page.tsx` needs its own `loading.tsx`; one in a parent folder does not cover it.
 - `src/features/<name>/`: `service.ts` (rules and writes), `queries.ts` (reads), `schema.ts` (Zod). Changes go through `/api` route handlers, not Server Actions. Record admin changes with `src/features/audit/log.ts` in the same transaction, and call `expireEvents()` after changing events.
 - `src/features/orders/`: delete orders only through `removeOrders()` in `removal.ts`, which gives the quota back. Lock rows in this order: user, event, order, ticket types by ID. Customer queries always filter by the session's user ID.
+- `src/features/payments/`: a paid order becomes confirmed only in `applyStatus()` in `service.ts`, from a status we fetched from Midtrans ourselves, never from a URL or a webhook body. Close unpaid orders only through `closeUnpaid()`. When you show remaining seats, pass the events through `withoutOverdue()`.
+- `src/lib/midtrans.ts`: the only place that calls Midtrans. The sandbox addresses are fixed on purpose; don't make them configurable, and don't send names or emails.
 - `src/features/check-in/`: scanning, undo, the attendee list and its CSV export. Check in only through the single conditional `UPDATE` in `service.ts`, so one ticket never succeeds twice. The only exception is `src/features/orders/sample-attendees.ts`, which gives sample events fictional attendees and arrivals.
 - `next.config.ts`: security headers. A new external script, image, or API domain is blocked until its Content-Security-Policy allows it.
 - `src/app/privasi/`: the privacy notice. Update it when the app stores new personal data.

@@ -1,10 +1,10 @@
 # Event Here
 
-Platform event dari ujung ke ujung: pengunjung menemukan acara di kotanya, mengambil tiket gratis dengan QR, lalu admin memindainya di pintu masuk.
+Platform event dari ujung ke ujung: pengunjung menemukan acara di kotanya, mengambil tiket gratis atau membayar dengan simulasi, lalu admin memindainya di pintu masuk.
 
 **[Buka situsnya](https://eventhere-eta.vercel.app)** · [Masuk sebagai demo](https://eventhere-eta.vercel.app/login) · [Dokumen proyek](docs/)
 
-> Proyek portofolio. Semua event fiktif dan tidak ada uang sungguhan. Tiket berbayar ditandai "Segera hadir" sampai pembayaran simulasi selesai dibuat.
+> Proyek portofolio. Semua event fiktif dan tidak ada uang sungguhan. Pembayaran memakai Midtrans sandbox, yaitu mode uji coba.
 
 ![Landing page dengan tiket 3D yang mengikuti kursor](docs/images/landing.webp)
 
@@ -24,7 +24,7 @@ Buka [halaman masuk](https://eventhere-eta.vercel.app/login), lalu pilih salah s
 ## Fitur
 
 - **Pengunjung:** landing page 3D, pencarian dan filter event, mode terang dan gelap.
-- **Customer:** ambil sampai beberapa tiket sekaligus, QR per peserta, riwayat pesanan, pembatalan.
+- **Customer:** ambil sampai beberapa tiket sekaligus, QR per peserta, riwayat pesanan, pembatalan, dan pembayaran simulasi lewat Midtrans sandbox.
 - **Admin:** event dan jenis tiket, kategori, pengguna, daftar peserta dengan ekspor CSV, riwayat perubahan.
 - **Di pintu masuk:** pindai QR dengan kamera browser atau ketik kode tiket, dan batalkan check-in yang keliru.
 
@@ -33,6 +33,7 @@ Buka [halaman masuk](https://eventhere-eta.vercel.app/login), lalu pilih salah s
 | Masalah | Solusi | Tes |
 | --- | --- | --- |
 | Banyak orang berebut kursi terakhir | Kuota ditahan dengan satu `UPDATE` bersyarat, dijaga constraint di database. Dari 100 permintaan bersamaan untuk 10 kursi, tepat 10 yang berhasil | [T-01](tests/integration/orders.test.ts) |
+| Notifikasi pembayaran bisa ganda, terlambat, tidak berurutan, atau hilang | Statusnya selalu ditanyakan ulang ke Midtrans dan diterapkan di satu tempat yang mengunci pesanannya. Lima notifikasi bersamaan menerbitkan tiket sekali | [T-10 sampai T-23](tests/integration/payments.test.ts) |
 | Satu tiket dipindai beberapa perangkat sekaligus | Semua syarat check-in ada di dalam satu `UPDATE`. Dari 10 pindaian bersamaan, tepat satu yang berhasil | [T-30](tests/integration/check-in.test.ts) |
 | QR bisa dipalsukan atau diubah | Isi QR ditandatangani dengan HMAC-SHA256 dan tidak memuat nama atau email | [T-31, T-34](tests/integration/check-in.test.ts) |
 | Demo admin terbuka untuk umum | Izin menulis dan penyamaran data diperiksa di server. Tesnya membaca folder API, jadi endpoint baru yang lupa dilindungi langsung ketahuan | [T-60, T-61](tests/integration/accounts.test.ts) |
@@ -64,7 +65,7 @@ Semua tes berjalan di [GitHub Actions](https://github.com/YuB14/event.here/actio
 
 ## Menjalankan sendiri
 
-Butuh Node.js 24 dan database PostgreSQL. Tanpa database sendiri, `npx prisma dev` menjalankan yang sementara dan mencetak alamatnya.
+Butuh Node.js 24 dan database PostgreSQL. Tanpa database sendiri, `npx prisma dev` menjalankan yang sementara dan mencetak alamatnya. Kunci Midtrans boleh kosong: tiket berbayar lalu tampil "Segera hadir".
 
 ```bash
 git clone https://github.com/YuB14/event.here.git
@@ -89,7 +90,7 @@ Dua tes terakhir menulis dan menghapus isi `TEST_DATABASE_URL`, jadi pakai datab
 
 ## Batasan
 
-- Tiket berbayar belum bisa dibeli. Pembayaran simulasi dengan Midtrans sandbox adalah tahap berikutnya.
+- Pembayaran hanya simulasi. Refund tercatat, tetapi halaman admin untuk menyelesaikannya belum ada.
 - Belum ada email, jadi password yang lupa tidak bisa direset.
 - Check-in membutuhkan internet. Tanpa itu, dua perangkat tidak bisa tahu tiket mana yang sudah dipakai.
 - Hanya ada satu penyelenggara: admin mengelola semua event.

@@ -6,10 +6,11 @@ import styles from "@/components/tickets/tickets.module.css";
 import { buttonClass } from "@/components/ui/button-link";
 import { Field } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { formatPrice } from "@/features/events/summary";
 import { callApi } from "@/lib/api-client";
 import { createOrderSchema, MAX_PER_ORDER } from "./schema";
 
-type TicketOption = { id: string; name: string; description: string; priceLabel: string; note: string; max: number };
+type TicketOption = { id: string; name: string; description: string; price: number; priceLabel: string; note: string; max: number };
 type Person = { name: string; email: string };
 type OrderFormProps = { eventId: string; tickets: TicketOption[]; people: Person[] };
 
@@ -33,6 +34,8 @@ export function OrderForm({ eventId, tickets, people }: OrderFormProps) {
   const countOf = (ticket: TicketOption) => Math.min(wanted[ticket.id] ?? 0, ticket.max);
   const total = tickets.reduce((sum, ticket) => sum + countOf(ticket), 0);
   const chosen = tickets.filter((ticket) => countOf(ticket) > 0);
+  const cost = chosen.reduce((sum, ticket) => sum + ticket.price * countOf(ticket), 0);
+  const isPaid = cost > 0 || available.every((ticket) => ticket.price > 0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -178,7 +181,7 @@ export function OrderForm({ eventId, tickets, people }: OrderFormProps) {
                   <span className="min-w-0 wrap-anywhere">
                     {countOf(ticket)} × {ticket.name}
                   </span>
-                  <span>{ticket.priceLabel}</span>
+                  <span>{formatPrice(ticket.price * countOf(ticket))}</span>
                 </li>
               ))}
             </ul>
@@ -188,12 +191,13 @@ export function OrderForm({ eventId, tickets, people }: OrderFormProps) {
           <div className="gap-4 max-lg:flex max-lg:items-center max-lg:justify-between lg:grid lg:gap-5">
             <p className="lg:flex lg:items-baseline lg:justify-between">
               <span className="block text-sm lg:text-base">Total {total} tiket</span>
-              <span className="block font-display text-xl leading-tight font-extrabold lg:text-2xl">Gratis</span>
+              <span className="block font-display text-xl leading-tight font-extrabold lg:text-2xl">{total === 0 && isPaid ? "Rp0" : formatPrice(cost)}</span>
             </p>
             <button type="submit" className={`${buttonClass({ variant: "dark" })} max-lg:min-w-36`} disabled={pending || total === 0}>
-              {pending ? "Memproses…" : "Ambil tiket"}
+              {pending ? "Memproses…" : isPaid ? "Pesan tiket" : "Ambil tiket"}
             </button>
           </div>
+          {isPaid && <p className="mt-3 text-sm">Pembayarannya simulasi. Tidak ada uang sungguhan.</p>}
           {error && (
             <p role="alert" className="mt-3 font-semibold">
               {error}

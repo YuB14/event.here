@@ -4,6 +4,7 @@ import { refreshSamples } from "@/features/events/sample-service";
 import { DAY } from "@/features/events/time";
 import { removeOrders } from "@/features/orders/removal";
 import { SAMPLE_BUYER_EMAIL } from "@/features/orders/sample-attendees";
+import { settleOverdue } from "@/features/payments/service";
 import { getDb } from "@/lib/db";
 
 const BATCH = 100;
@@ -48,6 +49,7 @@ async function removeExpired(now = new Date()) {
 /** Tiap langkah berdiri sendiri: satu gagal, yang lain tetap berjalan. Aman diulang. */
 export async function runDailyTasks() {
   const steps = {
+    unpaid: () => settleOverdue({ limit: 100 }),
     samples: () => refreshSamples(getDb()),
     demoUsers: () => removeOldDemoUsers(),
     expired: () => removeExpired(),

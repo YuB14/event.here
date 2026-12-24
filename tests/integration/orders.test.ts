@@ -148,8 +148,9 @@ describe("harga", () => {
       const body = order(event.id, [[id, 1]]);
       return { ...body, totalAmount: price, items: body.items.map((item) => ({ ...item, price, unitPrice: price })) };
     };
-    expect(await post(buyer.visitor, tamper(paid, 0))).toMatchObject({ status: 409, error: { code: "INVALID_STATE" } });
-    expect(await reserved(paid)).toBe(0);
+    const unpaid = await post(buyer.visitor, tamper(paid, 0));
+    expect(unpaid).toMatchObject({ status: 201, data: { status: "PENDING_PAYMENT" } });
+    expect(await db.order.findUnique({ where: { orderNumber: unpaid.data.orderNumber } })).toMatchObject({ totalAmount: 50_000 });
     const { data } = await post(buyer.visitor, tamper(free, 99));
     expect(await db.order.findUnique({ where: { orderNumber: data.orderNumber } })).toMatchObject({ totalAmount: 0 });
   });

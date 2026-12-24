@@ -33,16 +33,6 @@ Nama di bawah menjelaskan aturan bisnisnya. Endpoint-nya ditentukan saat milesto
 
 Masuk demo adalah endpoint Better Auth, lihat bagian 3. Dibatasi per IP, dan akun demo tidak punya password.
 
-### Customer
-
-| Tindakan | Input | Hasil |
-| --- | --- | --- |
-| `getPaymentToken` | `orderNumber` | `snapToken` |
-
-`getPaymentToken` memakai token yang masih berlaku atau memintanya ke Midtrans, dengan `expiry` yang menyertakan `start_time`. Tanpa `start_time`, waktu untuk sebagian metode baru dihitung setelah customer memilih metode. Token hanya diberikan untuk pesanan `PENDING_PAYMENT` yang belum lewat batas waktu.
-
-Mulai M6, `PATCH /api/orders/[orderNumber]` juga membatalkan pesanan berbayar yang belum dibayar.
-
 ### Admin
 
 Semua tindakan di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ONLY` untuk admin demo.
@@ -55,8 +45,6 @@ Semua tindakan di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ON
 | `rotateTicketQr` | `ticketId` | QR lama tidak berlaku |
 
 ## 3. Route handlers
-
-Webhook, check-in, dan ekspor belum dibuat.
 
 Arti method: `GET` membaca, `POST` membuat, `PUT` mengganti seluruh data, `PATCH` mengubah sebagian, `DELETE` menghapus. Semua route handler buatan sendiri dibungkus `route()` di `src/lib/api.ts`, yang memeriksa header `Origin` dan menyeragamkan jawaban. `DELETE` yang berhasil menjawab 204 tanpa isi.
 
@@ -107,10 +95,20 @@ Arti method: `GET` membaca, `POST` membuat, `PUT` mengganti seluruh data, `PATCH
 ```
 
 - Jumlah tiket dihitung dari `attendees`: 1 sampai 5 per pesanan.
-- Harga tidak diterima dari browser. Sampai M6, jenis tiket berbayar ditolak dengan `INVALID_STATE`.
+- Harga tidak diterima dari browser. Jenis tiket berbayar ditolak dengan `INVALID_STATE` selama `MIDTRANS_SERVER_KEY` belum diisi.
 - `idempotencyKey` dibuat sekali saat formulir dibuka. Pengiriman ulang dengan kunci sama mengembalikan pesanan yang sama.
-- Berhasil menjawab 201 berisi `orderNumber` dan `status`.
+- Berhasil menjawab 201 berisi `orderNumber` dan `status`: `CONFIRMED` jika gratis, `PENDING_PAYMENT` jika berbayar.
 - Kemungkinan gagal: `SOLD_OUT`, `SALES_CLOSED`, `LIMIT_EXCEEDED`, `INVALID_STATE`, `RATE_LIMITED`, dan `EMAIL_NOT_VERIFIED` jika email aktif.
+
+### `PATCH /api/orders/{orderNumber}`
+
+| `action` | Hasil |
+| --- | --- |
+| `cancel` | Membatalkan pesanan gratis, atau pesanan berbayar yang belum dibayar |
+| `pay` | `paymentUrl`: halaman bayar di Midtrans. Alamat yang sama dipakai lagi selama masih berlaku |
+| `sync` | Mencocokkan status dengan Midtrans, lalu mengembalikan `status` terbaru |
+
+`pay` hanya untuk pesanan `PENDING_PAYMENT` yang belum lewat batas waktu. `expiry` yang dikirim ke Midtrans menyertakan `start_time`; tanpa itu, waktu untuk sebagian metode baru dihitung setelah customer memilih metode.
 
 ### `POST /api/webhooks/midtrans`
 
@@ -135,7 +133,7 @@ Urutan pemrosesan:
 3. Cari pembayaran berdasarkan `order_id`, lalu simpan notifikasi.
 4. Ambil status terbaru dari Get Status API, lalu cocokkan nominal dengan database.
 5. Dalam satu transaksi, kunci pesanan dan terapkan perubahan status.
-6. Jawab 200, termasuk untuk notifikasi yang sudah pernah diproses.
+6. Jawab 200, termasuk untuk notifikasi yang sudah pernah diproses dan pesanan yang tidak dikenal (misalnya pesanan demo yang sudah dihapus).
 
 > Sejak 28 Oktober 2026, signature memakai **Signature Secret Key**, bukan Server Key. Banyak contoh lama masih memakai Server Key. Kuncinya ada di Dashboard Midtrans, menu Settings > Access Keys.
 
@@ -192,11 +190,13 @@ Alamat sandbox ditulis tetap di `lib/midtrans.ts`: `https://api.sandbox.midtrans
 
 | Kebutuhan | Endpoint |
 | --- | --- |
-| Token Snap | Snap API, pembuatan transaksi |
+| Halaman bayar | `POST /snap/v1/transactions`, dipakai `redirect_url`-nya |
 | Status | `GET /v2/{order_id}/status` |
 
 - Autentikasi HTTP Basic memakai Server Key. Tetapkan batas waktu 10 detik.
 - Transaksi yang belum ada di Get Status berarti customer belum memilih metode, jadi perlakukan sebagai belum dibayar.
+- Alamat webhook dikirim bersama transaksi lewat header `X-Override-Notification`, jadi tidak perlu diatur di dashboard.
+- Nama dan email customer tidak dikirim.
 - Refund tidak dikirim ke Midtrans karena hanya simulasi di aplikasi.
 
 Referensi: [Webhook](https://docs.midtrans.com/docs/https-notification-webhooks) · [Access Keys](https://docs.midtrans.com/docs/access-keys)

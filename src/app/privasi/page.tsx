@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 const stored = [
   { data: "Akun: nama, email, dan password dalam bentuk acak yang tidak bisa dibaca", until: "Sampai akunnya dihapus" },
   { data: "Tiket: nama dan email peserta yang kamu isi, serta waktu masuknya", until: "Sampai akun pemesannya dihapus. Untuk event contoh, sampai event-nya selesai dan dijadwalkan ulang" },
+  { data: "Pembayaran simulasi: nomor transaksi, nominal, metode, dan waktunya", until: "Sampai pesanannya dihapus" },
   { data: "Sesi login: alamat IP dan jenis browser", until: "Sampai kamu keluar atau sesinya berakhir" },
   { data: "Pembatas percobaan: alamat IP, agar tidak ada yang menebak password", until: "Sekitar satu sampai dua hari" },
   { data: "Akun customer demo beserta tiketnya", until: "Dihapus otomatis setelah 24 jam, paling lambat di hari berikutnya" },
@@ -50,7 +51,8 @@ export default function PrivacyPage() {
           <p className="leading-relaxed">
             Kamu melihat tiket dan pesananmu sendiri. Pemilik situs melihat nama dan email untuk mengelola event. Akun admin demo dipakai
             bersama banyak orang, jadi di sana nama dan email disamarkan. Data tidak dijual atau dibagikan. Vercel, yang menjalankan situs,
-            dan penyedia database memprosesnya hanya agar situs ini berjalan.
+            dan penyedia database memprosesnya hanya agar situs ini berjalan. Untuk tiket berbayar, Midtrans menerima nomor
+            pesanan, nama tiket, dan nominalnya, tanpa nama atau emailmu. Yang kamu isi di halaman Midtrans diproses oleh Midtrans.
           </p>
 
           <h2 className="mt-12 mb-4 text-2xl">Menghapus datamu</h2>

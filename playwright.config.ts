@@ -1,8 +1,11 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 import { testEnv } from "./tests/test-env";
 
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
+const midtransPort = 3101;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -26,10 +29,23 @@ export default defineConfig({
     { name: "ponsel", use: { ...devices["iPhone 15"] } },
   ],
   // Menguji hasil build, jadi jalankan `npm run build` lebih dulu.
-  webServer: {
-    command: `npm run start -- -p ${port}`,
-    url: baseURL,
-    env: { ...testEnv(), BETTER_AUTH_URL: baseURL },
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "node tests/e2e/fake-midtrans.mjs",
+      url: `http://localhost:${midtransPort}`,
+      env: { FAKE_MIDTRANS_PORT: String(midtransPort) },
+      reuseExistingServer: false,
+    },
+    {
+      command: `npm run start -- -p ${port}`,
+      url: baseURL,
+      env: {
+        ...testEnv(),
+        BETTER_AUTH_URL: baseURL,
+        FAKE_MIDTRANS_PORT: String(midtransPort),
+        NODE_OPTIONS: `--import ${pathToFileURL(resolve("tests/e2e/use-fake-midtrans.mjs")).href}`,
+      },
+      reuseExistingServer: false,
+    },
+  ],
 });

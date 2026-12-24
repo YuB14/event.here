@@ -54,7 +54,7 @@ Sebagai customer, saya ingin membayar dengan metode yang saya punya agar tiket s
 - [ ] Tiket baru terbit setelah server memastikan pembayaran ke Midtrans.
 - [ ] Setelah membayar, pengguna melihat "Menunggu konfirmasi" sampai status berubah.
 - [ ] Pesanan yang lewat 60 menit menjadi kedaluwarsa, dan kuotanya bisa dipesan orang lain tanpa menunggu tugas harian.
-- [ ] Halaman pembayaran menjelaskan bahwa ini simulasi dan menyediakan tautan ke simulator Midtrans.
+- [ ] Halaman pesanan menjelaskan bahwa ini simulasi dan menyediakan tautan ke simulator Midtrans.
 - [ ] Pembayaran terlambat diproses sesuai BR-06.
 
 ### US-07 Menyimpan tiket (FR-07, FR-08, FR-09)

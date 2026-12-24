@@ -1,7 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag, io } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
+import { withoutOverdue } from "@/features/payments/overdue";
 import { getDb } from "@/lib/db";
+import { paymentsReady } from "@/lib/midtrans";
 import { containsText } from "@/lib/search";
 import { EVENTS_TAG } from "./cache";
 import type { PublicFilter } from "./schema";
@@ -40,7 +42,7 @@ export async function getPublicEvents() {
     orderBy: [{ startsAt: "asc" }, { slug: "asc" }],
     take: 48,
   });
-  const events = rows.map((row) => summarizeEvent(row, now));
+  const events = (await withoutOverdue(rows, now)).map((row) => summarizeEvent(row, now, paymentsReady()));
   return {
     live: events.filter((event) => event.isLive),
     upcoming: events.filter((event) => !event.isLive),
@@ -76,7 +78,7 @@ export async function searchEvents({ q, category, city, from, to, price, page }:
     db.event.count({ where }),
   ]);
   return {
-    items: rows.map((row) => summarizeEvent(row, now)),
+    items: (await withoutOverdue(rows, now)).map((row) => summarizeEvent(row, now, paymentsReady())),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
@@ -116,7 +118,10 @@ const detailColumns = {
 type DetailRow = Prisma.EventGetPayload<{ select: typeof detailColumns }>;
 
 /** Bentuk data halaman detail. `onlineUrl` sengaja tidak ada: hanya untuk pemilik tiket. */
-export function describeEvent(event: DetailRow, now: Date) {
+async function describeEvent(row: DetailRow) {
+  const now = new Date();
+  const [event] = await withoutOverdue([row], now);
+  const canPay = paymentsReady();
   const tickets = event.ticketTypes
     .filter((ticket) => ticket.isActive)
     .sort((a, b) => a.price - b.price)
@@ -124,14 +129,15 @@ export function describeEvent(event: DetailRow, now: Date) {
       id: ticket.id,
       name: ticket.name,
       description: ticket.description,
-      price: ticket.price,
+      isPaid: ticket.price > 0,
+      isComingSoon: ticket.price > 0 && !canPay,
       priceLabel: formatPrice(ticket.price),
       state: ticketState(ticket, now),
       remaining: ticket.quota - ticket.reservedCount,
       opensLabel: formatFull(ticket.salesStartAt, event.timezone),
     }));
   return {
-    ...summarizeEvent(event, now),
+    ...summarizeEvent(event, now, canPay),
     summary: event.summary,
     description: event.description,
     address: event.address,
@@ -144,7 +150,7 @@ export function describeEvent(event: DetailRow, now: Date) {
     tickets,
   };
 }
-export type EventDetail = ReturnType<typeof describeEvent>;
+export type EventDetail = Awaited<ReturnType<typeof describeEvent>>;
 
 /** Draf tidak pernah tampil. Event batal tetap bisa dibuka jika pernah terbit. */
 export async function getPublicEvent(slug: string) {
@@ -156,11 +162,11 @@ export async function getPublicEvent(slug: string) {
     where: { slug, OR: [{ status: "PUBLISHED" }, { status: "CANCELLED", publishedAt: { not: null } }] },
     select: detailColumns,
   });
-  return event && describeEvent(event, new Date());
+  return event && describeEvent(event);
 }
 
 /** Pratinjau untuk admin: draf ikut tampil dan tidak disimpan di cache. */
 export async function getEventPreview(id: string) {
   const event = await getDb().event.findUnique({ where: { id }, select: detailColumns });
-  return event && describeEvent(event, new Date());
+  return event && describeEvent(event);
 }

@@ -54,8 +54,11 @@ type EventFacts = {
   ticketTypes: TicketFacts[];
 };
 
-/** Data kartu event. Semua teks waktu diformat di server agar sama di setiap perangkat. */
-export function summarizeEvent(event: EventFacts, now: Date) {
+/**
+ * Data kartu event. Semua teks waktu diformat di server agar sama di setiap perangkat.
+ * `canPay`: pembayaran sudah diatur, jadi tiket berbayar bisa dibeli.
+ */
+export function summarizeEvent(event: EventFacts, now: Date, canPay: boolean) {
   const { startsAt, endsAt, timezone, ticketTypes } = event;
   const isOnline = event.venueType === "ONLINE";
   const day = { weekday: "short", day: "numeric", month: "short" } as const;
@@ -76,8 +79,8 @@ export function summarizeEvent(event: EventFacts, now: Date) {
     endLabel: formatDate(endsAt, timezone, day),
     priceLabel: priceLabel(ticketTypes, now),
     remaining: available.reduce((sum, ticket) => sum + ticket.quota - ticket.reservedCount, 0),
-    /** Hanya ada tiket berbayar, dan pembayaran baru ada di M6. */
-    isComingSoon: available.length > 0 && available.every((ticket) => ticket.price > 0),
+    /** Hanya ada tiket berbayar, dan pembayaran belum diatur. */
+    isComingSoon: !canPay && available.length > 0 && available.every((ticket) => ticket.price > 0),
   };
 }
 

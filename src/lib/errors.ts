@@ -12,6 +12,7 @@ const statuses = {
   INVALID_STATE: 409,
   RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
+  PAYMENT_UNAVAILABLE: 503,
 } as const;
 
 export type ErrorCode = keyof typeof statuses;

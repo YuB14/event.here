@@ -166,6 +166,7 @@ function CardPreview({ values, categories, now }: Pick<EventFormProps, "categori
       ticketTypes: [],
     },
     new Date(now),
+    true,
   );
   return (
     <div inert className="rounded-cover border border-line bg-surface p-4">

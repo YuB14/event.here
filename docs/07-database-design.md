@@ -173,12 +173,12 @@ Semua tabel memiliki `created_at`; tabel yang bisa berubah juga memiliki `update
 Keunikan (`order_item_id`, `sequence`) menjadi pengaman terakhir terhadap penerbitan tiket ganda.
 
 ### `payments`
-`order_id`, `midtrans_order_id` (unik, `<order_number>-<percobaan>`), `transaction_id?`, `payment_type?`, `amount`, `status`, `snap_token?`, `paid_at?`.
+`order_id`, `midtrans_order_id` (unik, `<order_number>-<percobaan>`), `transaction_id?`, `payment_type?`, `amount`, `status`, `redirect_url?` (halaman bayar di Midtrans), `paid_at?`.
 
-Percobaan baru hanya dibuat jika token sebelumnya gagal didapat. Jika dua percobaan sama-sama dibayar, pembayaran kedua langsung masuk antrean refund tanpa mengubah pesanan.
+Percobaan baru hanya dibuat jika halaman bayar sebelumnya gagal didapat. Jika dua percobaan sama-sama dibayar, pembayaran kedua langsung masuk antrean refund tanpa mengubah pesanan.
 
 ### `payment_notifications`
-`payment_id`, `transaction_status`, `payload` (jsonb), `processed_at?`, `error?`. Hanya notifikasi dengan signature valid yang disimpan.
+`payment_id`, `transaction_status`, `payload` (jsonb), `processed_at?`, `error?`. Hanya notifikasi dengan signature valid yang disimpan, dan hanya kolom yang dipakai: data kartu yang disamarkan tidak ikut. `error` berisi alasan jika statusnya tidak diterapkan.
 
 ### `refunds`
 `payment_id` (unik), `amount`, `status`, `reason`, `reference?`, `processed_by?`, `completed_at?`. Semua refund adalah simulasi.

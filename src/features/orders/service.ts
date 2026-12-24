@@ -1,11 +1,15 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
+import { paymentDeadline } from "@/features/payments/rules";
+import { checkOrder, closeUnpaid, settleOverdue } from "@/features/payments/service";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { paymentsReady } from "@/lib/midtrans";
 import { randomCode } from "@/lib/random-code";
 import { limitRate } from "@/lib/rate-limit";
 import type { CurrentUser } from "@/lib/session";
+import { issueTickets } from "./issue";
 import { holdsQuota, releaseQuota } from "./removal";
 import type { CreateOrderInput } from "./schema";
 
@@ -18,11 +22,19 @@ const receipt = { orderNumber: true, status: true } as const;
 
 export async function createOrder(buyer: Buyer, input: CreateOrderInput) {
   await limitRate(`create-order|${buyer.id}`, 10, 60);
-  return placeOrder(buyer.id, input);
+  try {
+    return await placeOrder(buyer.id, input);
+  } catch (error) {
+    const isFull = error instanceof AppError && (error.code === "SOLD_OUT" || error.code === "LIMIT_EXCEEDED");
+    // Kursinya mungkin ditahan pesanan yang sudah lewat batas waktu. Bebaskan, lalu coba sekali lagi.
+    if (!isFull || (await settleOverdue({ eventId: input.eventId })) === 0) throw error;
+    return placeOrder(buyer.id, input);
+  }
 }
 
 /**
- * Menahan kuota, menyimpan pesanan, dan menerbitkan tiket dalam satu transaksi.
+ * Menahan kuota dan menyimpan pesanan dalam satu transaksi. Tiket gratis langsung terbit;
+ * yang berbayar terbit setelah Midtrans memastikan pembayarannya.
  * Urutan kunci: pengguna, event, lalu jenis tiket menurut ID.
  */
 export function placeOrder(userId: string, input: CreateOrderInput) {
@@ -53,21 +65,24 @@ export function placeOrder(userId: string, input: CreateOrderInput) {
         throw new AppError("SOLD_OUT", "Tiket ini baru saja habis. Coba lagi.");
       }
       // Dibaca dari database, jadi harga kiriman browser tidak pernah berpengaruh.
-      if (ticket.price > 0) {
+      if (ticket.price > 0 && !paymentsReady()) {
         throw new AppError("INVALID_STATE", `Tiket ${ticket.name} berbayar, dan pembayaran belum tersedia. Pilih tiket gratis.`);
       }
       lines.push({ id: randomUUID(), ticket, item });
     }
 
+    const totalAmount = lines.reduce((sum, { ticket, item }) => sum + ticket.price * item.attendees.length, 0);
+    const isFree = totalAmount === 0;
+    const now = new Date();
     const order = await tx.order.create({
       data: {
         orderNumber: `EVT-${randomCode(8)}`,
         userId,
         eventId,
         idempotencyKey,
-        status: "CONFIRMED",
-        totalAmount: lines.reduce((sum, { ticket, item }) => sum + ticket.price * item.attendees.length, 0),
-        confirmedAt: new Date(),
+        totalAmount,
+        createdAt: now,
+        ...(isFree ? { status: "CONFIRMED", confirmedAt: now } : { status: "PENDING_PAYMENT", expiresAt: paymentDeadline(now) }),
       },
       select: { id: true, ...receipt },
     });
@@ -79,20 +94,10 @@ export function placeOrder(userId: string, input: CreateOrderInput) {
         ticketName: ticket.name,
         unitPrice: ticket.price,
         quantity: item.attendees.length,
+        attendees: isFree ? [] : item.attendees,
       })),
     });
-    await tx.ticket.createMany({
-      data: lines.flatMap(({ id, item }) =>
-        item.attendees.map(({ name, email }, index) => ({
-          code: randomCode(10),
-          orderItemId: id,
-          eventId,
-          sequence: index + 1,
-          attendeeName: name,
-          attendeeEmail: email,
-        })),
-      ),
-    });
+    if (isFree) await issueTickets(tx, eventId, lines.map(({ id, item }) => ({ id, attendees: item.attendees })));
     return { orderNumber: order.orderNumber, status: order.status };
   }, QUEUE);
 }
@@ -166,6 +171,7 @@ export function cancelProblem(
   order: { status: string; totalAmount: number; event: { startsAt: Date }; hasCheckedIn: boolean },
   now: Date,
 ) {
+  if (order.status === "PENDING_PAYMENT") return null;
   if (order.status !== "CONFIRMED") return "Pesanan ini sudah tidak aktif.";
   if (order.totalAmount > 0) return "Pesanan berbayar tidak bisa dibatalkan sendiri.";
   if (order.hasCheckedIn) return "Tiketnya sudah dipakai untuk masuk.";
@@ -173,7 +179,13 @@ export function cancelProblem(
   return null;
 }
 
-export function cancelOrder(buyer: Buyer, orderNumber: string) {
+export async function cancelOrder(buyer: Buyer, orderNumber: string) {
+  const unpaid = await getDb().order.findFirst({
+    where: { orderNumber, userId: buyer.id, status: "PENDING_PAYMENT" },
+    select: { id: true },
+  });
+  // Mungkin baru saja dibayar. Jika Midtrans tidak menjawab, pembayaran yang menyusul masuk antrean refund.
+  if (unpaid) await checkOrder(unpaid.id).catch(() => {});
   return getDb().$transaction(async (tx) => {
     // Baris dikunci, jadi dua pembatalan bersamaan mengembalikan kuota sekali saja.
     await tx.$queryRaw`SELECT 1 FROM orders WHERE order_number = ${orderNumber} AND user_id = ${buyer.id} FOR UPDATE`;
@@ -191,6 +203,10 @@ export function cancelOrder(buyer: Buyer, orderNumber: string) {
     const problem = cancelProblem({ ...order, hasCheckedIn }, now);
     if (problem) throw new AppError("INVALID_STATE", problem);
 
+    if (order.status === "PENDING_PAYMENT") {
+      await closeUnpaid(tx, order.id, "CANCELLED");
+      return { orderNumber, status: "CANCELLED" as const };
+    }
     await releaseQuota(tx, [order.id]);
     return tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED", cancelledAt: now }, select: receipt });
   });

@@ -99,7 +99,8 @@ test.describe("dengan gerakan", () => {
   });
 });
 
-test("event berbayar ditandai segera hadir", async ({ page }) => {
+test("event berbayar bisa dipesan setelah pembayaran diatur", async ({ page }) => {
   await page.goto("/events?q=Senja+Bersuara");
-  await expect(page.getByRole("main").getByRole("listitem").getByText("Segera hadir")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("listitem").getByText("Mulai Rp150.000")).toBeVisible();
+  await expect(page.getByText("Segera hadir")).toHaveCount(0);
 });

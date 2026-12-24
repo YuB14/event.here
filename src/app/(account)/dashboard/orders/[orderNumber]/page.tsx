@@ -6,16 +6,20 @@ import { TicketList } from "@/components/tickets/ticket-card";
 import { eventHref } from "@/features/events/links";
 import { CancelOrder } from "@/features/orders/cancel-order";
 import { getMyOrder } from "@/features/orders/queries";
+import { PayOrder } from "@/features/payments/pay-order";
 import { orNotFound } from "@/lib/or-not-found";
 import { requirePageUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Detail pesanan", robots: { index: false } };
 
-export default async function OrderPage({ params }: PageProps<"/dashboard/orders/[orderNumber]">) {
+export default async function OrderPage({ params, searchParams }: PageProps<"/dashboard/orders/[orderNumber]">) {
   const user = await requirePageUser();
   const { orderNumber } = await params;
   const order = await getMyOrder(user.id, orderNumber).catch(orNotFound);
-  const { event, tickets } = order;
+  // Ditambahkan Midtrans saat mengembalikan customer. Hanya mengubah kalimat, tidak dipercaya sebagai bukti bayar.
+  const isBack = "transaction_status" in (await searchParams);
+  const { event, tickets, unpaid } = order;
+  const quantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const isConfirmed = order.status === "CONFIRMED";
 
   return (
@@ -33,12 +37,29 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
         </p>
       )}
 
-      <section aria-labelledby="tickets-title">
-        <h2 id="tickets-title" className="mb-5 text-2xl">
-          {isConfirmed && !event.isCancelled ? `${tickets.length} tiketmu sudah terbit` : "Tiket"}
-        </h2>
-        <TicketList tickets={tickets} unfold={isConfirmed} />
-      </section>
+      {unpaid && !event.isCancelled && (
+        <PayOrder key={order.orderNumber} orderNumber={order.orderNumber} total={order.total} isBack={isBack} {...unpaid} />
+      )}
+      {order.status === "EXPIRED" && (
+        <p className="max-w-[60ch] text-lg">
+          Waktu membayar sudah habis, jadi tiketnya dilepas. Kalau masih mau datang, buat pesanan baru dari halaman event.
+        </p>
+      )}
+      {(order.status === "REFUND_PENDING" || order.status === "REFUNDED") && (
+        <p className="max-w-[60ch] text-lg">
+          {order.status === "REFUNDED" ? "Pembayaranmu sudah dikembalikan." : "Pembayaranmu masuk, tetapi tiketnya tidak bisa terbit dan akan dikembalikan."}{" "}
+          {order.refundReason && `Alasannya: ${order.refundReason}.`} Ini simulasi, jadi tidak ada uang yang berpindah.
+        </p>
+      )}
+
+      {tickets.length > 0 && (
+        <section aria-labelledby="tickets-title">
+          <h2 id="tickets-title" className="mb-5 text-2xl">
+            {isConfirmed && !event.isCancelled ? `${tickets.length} tiketmu sudah terbit` : "Tiket"}
+          </h2>
+          <TicketList tickets={tickets} unfold={isConfirmed} />
+        </section>
+      )}
 
       <section aria-labelledby="detail-title" className="mt-12 grid items-start gap-x-12 gap-y-6 md:grid-cols-2">
         <div>
@@ -79,12 +100,12 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
         </div>
       </section>
 
-      {isConfirmed && (
+      {(isConfirmed || unpaid) && (
         <section aria-label="Pembatalan" className="mt-10 border-t border-line pt-6">
           {order.cancelProblem ? (
             <p className="text-muted">{order.cancelProblem}</p>
           ) : (
-            <CancelOrder orderNumber={order.orderNumber} quantity={tickets.length} />
+            <CancelOrder orderNumber={order.orderNumber} quantity={quantity} isUnpaid={Boolean(unpaid)} />
           )}
         </section>
       )}

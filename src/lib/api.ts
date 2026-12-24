@@ -20,11 +20,12 @@ function checkOrigin(request: Request) {
 /**
  * Pembungkus semua route handler: memeriksa asal permintaan dan menyeragamkan
  * jawaban menjadi `{ data }` atau `{ error }`.
+ * `fromOutside` hanya untuk webhook, yang membuktikan asalnya dengan tanda tangan.
  */
-export function route<P = Record<string, never>>(handler: Handler<P>, status = 200) {
+export function route<P = Record<string, never>>(handler: Handler<P>, status = 200, { fromOutside = false } = {}) {
   return async (request: Request, context: Context<P>) => {
     try {
-      checkOrigin(request);
+      if (!fromOutside) checkOrigin(request);
       const data = await handler(request, await context.params);
       if (data instanceof Response) return data;
       if (data === undefined) return new Response(null, { status: 204 });

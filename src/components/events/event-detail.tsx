@@ -61,7 +61,7 @@ export function EventDetailView({ event, children }: { event: EventDetail; child
                       {ticket.description && <p className="text-sm">{ticket.description}</p>}
                       <p className="text-sm">
                         {ticket.state === "AVAILABLE"
-                          ? ticket.price > 0
+                          ? ticket.isComingSoon
                             ? "Segera hadir"
                             : ticket.remaining < 10
                               ? `Tinggal ${ticket.remaining}`
