@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/login", "/register"]) {
+for (const path of ["/", "/events", "/events/layar-tancap", "/login", "/register"]) {
   test(`T-66: label demo tampil di ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByText("Demo: pembayaran simulasi")).toBeVisible();
@@ -8,21 +8,57 @@ for (const path of ["/", "/login", "/register"]) {
   });
 }
 
-test("filter kategori lalu memilih event mengarah ke login", async ({ page }) => {
+test("filter kategori, buka event, lalu diarahkan ke login", async ({ page }) => {
   await page.goto("/");
   const upcoming = page.getByRole("region", { name: "Akan datang" });
-  await expect(upcoming.getByRole("listitem")).toHaveCount(6);
+  // Tes admin bisa sedang menambah event, jadi yang diperiksa nama, bukan jumlah.
+  await expect(upcoming.getByRole("link", { name: "Senja Bersuara" })).toBeVisible();
   await upcoming.getByRole("button", { name: "Film" }).click();
   await expect(upcoming.getByRole("listitem")).toHaveCount(1);
   await upcoming.getByRole("link", { name: "Layar Tancap Akhir Pekan" }).click();
+  await expect(page).toHaveURL(/\/events\/layar-tancap$/);
+  await page.getByRole("link", { name: "Masuk untuk ambil tiket" }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fevents%2Flayar-tancap$/);
   await expect(page.getByText("Event pilihanmu: Layar Tancap Akhir Pekan")).toBeVisible();
 });
 
-test("halaman tidak melebar ke samping", async ({ page }) => {
-  await page.goto("/");
+for (const path of ["/", "/events", "/events/layar-tancap", "/login"]) {
+  test(`${path} tidak melebar ke samping`, async ({ page }) => {
+  await page.goto(path);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+});
+}
+
+test("US-02: filter event tersimpan di alamat", async ({ page }) => {
+  await page.goto("/events");
+  const main = page.getByRole("main");
+  await main.getByRole("searchbox").fill("danau");
+  await expect(page).toHaveURL(/\?q=danau$/);
+  await expect(main.getByRole("listitem")).toHaveCount(1);
+  await main.getByText("Seni", { exact: true }).click();
+  await expect(main.getByRole("heading", { name: "Tidak ada event yang cocok" })).toBeVisible();
+  await main.getByRole("link", { name: "Hapus filter" }).click();
+  await expect(main.getByRole("heading", { name: "Pekan Film Pendek" })).toBeVisible();
+  await expect(main.getByRole("searchbox")).toHaveValue("");
+});
+
+test("event yang tidak ada menampilkan halaman tidak ditemukan", async ({ page }) => {
+  await page.goto("/events/tidak-ada");
+  await expect(page.getByRole("heading", { name: "Event ini tidak ada" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+});
+
+test("pilihan tema tersimpan setelah halaman dimuat ulang", async ({ page }) => {
+  await page.goto("/login");
+  const html = page.locator("html");
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await background();
+  await page.getByRole("button", { name: "Ganti mode terang atau gelap" }).and(page.locator(":visible")).first().click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  expect(await background()).not.toBe(light);
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
 });

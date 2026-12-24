@@ -4,8 +4,8 @@ import { useInView } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ticketLoginHref } from "@/features/events/links";
-import type { EventSummary } from "@/features/events/sample-events";
+import { eventHref } from "@/features/events/links";
+import type { EventSummary } from "@/features/events/summary";
 import styles from "./landing.module.css";
 import { PauseButton, useMotionControl, useReducedMotionPreference } from "./motion-control";
 import { TiltCard } from "./tilt-card";
@@ -147,7 +147,7 @@ function LiveCard({ event, duplicate }: { event: EventSummary; duplicate: boolea
           </p>
           <h3 className="mt-1.5 truncate text-xl leading-snug">
             <Link
-              href={ticketLoginHref(event.slug)}
+              href={eventHref(event.slug)}
               tabIndex={duplicate ? -1 : undefined}
               className="after:absolute after:inset-0"
             >

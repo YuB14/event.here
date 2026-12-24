@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@/lib/db";
+import { containsText } from "@/lib/search";
 import { AppError } from "@/lib/errors";
 import type { CurrentUser } from "@/lib/session";
 import { maskEmail, maskName } from "./mask";
@@ -23,8 +24,8 @@ export async function listUsers(viewer: Viewer, { q, role, page }: UserFilter) {
     role,
     ...(search && {
       OR: [
-        { name: { contains: search, mode: "insensitive" as const } },
-        { email: { contains: search, mode: "insensitive" as const } },
+        { name: containsText(search) },
+        { email: containsText(search) },
       ],
     }),
   };

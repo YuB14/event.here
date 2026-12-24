@@ -1,18 +1,19 @@
 type ApiError = { code: string; message: string; fieldErrors?: Record<string, string[]> };
-type ApiResult = { ok: true } | { ok: false; error: ApiError };
+type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 const offline: ApiError = { code: "NETWORK", message: "Tidak bisa terhubung. Periksa koneksimu." };
 
 /** Memanggil API kita dari browser. */
-export async function callApi(method: string, path: string, body?: unknown): Promise<ApiResult> {
+export async function callApi<T = unknown>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
   try {
     const response = await fetch(path, {
       method,
       headers: { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (response.ok) return { ok: true };
-    const { error } = await response.json();
+    // 204 (berhasil dihapus) tidak punya isi.
+    const { data, error } = response.status === 204 ? {} : await response.json();
+    if (response.ok) return { ok: true, data };
     return { ok: false, error: error ?? offline };
   } catch {
     return { ok: false, error: offline };

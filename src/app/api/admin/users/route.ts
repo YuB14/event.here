@@ -11,6 +11,6 @@ export const GET = route(async (request) => {
 });
 
 export const POST = route(async (request) => {
-  await requireAdminWrite(request.headers);
-  return createUser(await readBody(request, createUserSchema));
+  const admin = await requireAdminWrite(request.headers);
+  return createUser(admin, await readBody(request, createUserSchema));
 }, 201);

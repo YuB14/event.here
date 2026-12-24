@@ -75,7 +75,7 @@ Midtrans ditiru di tes otomatis agar stabil. Alur sandbox yang asli diuji manual
 
 | ID | Skenario | Hasil |
 | --- | --- | --- |
-| T-50 | Event draf dibuka lewat URL publik | 404 |
+| T-50 | Event draf dibuka lewat URL publik | API menjawab 404; halaman menampilkan "tidak ada" dengan `noindex` |
 | T-51 | Event tepat mulai atau selesai | Label benar sesuai batas waktu |
 | T-52 | Event WITA dibuka dari perangkat WIB | Waktu WITA ditampilkan |
 | T-53 | Event berbayar dibatalkan | Tiket batal dan refund tercatat |
@@ -84,7 +84,7 @@ Midtrans ditiru di tes otomatis agar stabil. Alur sandbox yang asli diuji manual
 
 | ID | Skenario | Hasil |
 | --- | --- | --- |
-| T-60 | Admin demo memanggil setiap action dan endpoint yang mengubah data | `DEMO_READ_ONLY`, data tidak berubah |
+| T-60 | Admin demo memanggil setiap endpoint yang mengubah data | `DEMO_READ_ONLY`, data tidak berubah |
 | T-61 | Admin demo membuka peserta, pesanan, dan audit log | Data yang dikirim server sudah disamarkan |
 | T-62 | Dua pengunjung menekan "Coba sebagai customer" | Dua akun; tidak saling melihat data |
 | T-63 | Tugas harian dijalankan dua kali | Hasil sama, tidak ada event ganda |
@@ -93,7 +93,7 @@ Midtrans ditiru di tes otomatis agar stabil. Alur sandbox yang asli diuji manual
 | T-66 | Membuka semua halaman publik dan dashboard | Label demo tampil |
 | T-67 | `EMAIL_ENABLED=false` | Pendaftaran berjalan dan tiket ada di dashboard |
 
-T-60 mendaftar semua action secara otomatis. Action baru yang lupa memakai `requireAdminWrite()` harus membuat tes gagal.
+T-60 mendaftar semua endpoint admin secara otomatis. Endpoint baru yang lupa memakai `requireAdminWrite()` harus membuat tes gagal.
 
 ## 3. Alur E2E
 
@@ -121,7 +121,9 @@ CI menjalankan pemeriksaan otomatis setiap ada pull request. Pekerjaan berikut b
 3. Tes integrasi dengan PostgreSQL
 4. `npm run build`, lalu E2E
 
-Merge hanya boleh jika semuanya lolos. Skrip tes belum ada di `package.json` dan ditambahkan di milestone M0.
+Sebelum build, CI menjalankan migrasi dan seed karena landing page dibuat dari isi database. Merge hanya boleh jika semuanya lolos.
+
+PostgreSQL lokal dari `npx prisma dev` kadang gagal dengan kode `08P01` saat banyak koneksi bersamaan. Itu keterbatasannya, bukan bug aplikasi; ulangi, atau pakai branch Neon khusus tes.
 
 ## 6. Data uji
 

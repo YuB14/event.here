@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
-import type { EventSummary } from "@/features/events/sample-events";
+import type { EventSummary } from "@/features/events/summary";
 import { useReducedMotionPreference } from "./motion-control";
 
 /** Dua baris nama kota yang bergeser berlawanan arah mengikuti gulir halaman. */

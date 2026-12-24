@@ -1,4 +1,4 @@
+export const eventHref = (slug: string) => `/events/${slug}`;
+
 /** Mengambil tiket perlu login. Setelah masuk, pengguna kembali ke event ini. */
-export function ticketLoginHref(slug: string) {
-  return `/login?next=${encodeURIComponent(`/events/${slug}`)}`;
-}
+export const ticketLoginHref = (slug: string) => `/login?next=${encodeURIComponent(eventHref(slug))}`;

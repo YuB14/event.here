@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ticketLoginHref } from "@/features/events/links";
-import type { EventSummary } from "@/features/events/sample-events";
+import { eventHref } from "@/features/events/links";
+import type { EventSummary } from "@/features/events/summary";
 import { PauseButton, useMotionControl } from "./motion-control";
 import { SceneBoundary, use3d } from "./scene-support";
 
@@ -91,7 +91,7 @@ export function CategoryStage({ events }: { events: EventSummary[] }) {
             {matching.slice(0, 2).map((event) => (
               <li key={event.slug}>
                 <Link
-                  href={ticketLoginHref(event.slug)}
+                  href={eventHref(event.slug)}
                   className="flex min-h-12 items-center justify-between gap-4 border-b border-cream/30 py-2 hover:text-yellow"
                 >
                   <span className="font-semibold">{event.title}</span>

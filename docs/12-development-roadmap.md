@@ -22,7 +22,7 @@ flowchart LR
 - [x] Pasang Prisma 7, Zod, Vitest, dan Playwright; naikkan `@types/node` ke versi 24.
 - [x] Buat database PostgreSQL dan isi `.env.local`.
 - [x] Struktur folder, validasi environment variables, `.env.example`.
-- [ ] Token desain, komponen UI dasar, metadata dan `lang="id"`.
+- [x] Token desain, komponen UI dasar, metadata dan `lang="id"`.
 - [x] Label demo di layout utama (US-16).
 - [x] CI di GitHub Actions.
 - [x] Deployment di Vercel.
@@ -41,10 +41,11 @@ flowchart LR
 
 ## M2. Event dan pengelolaannya (L)
 
-- [ ] Kategori, event, jenis tiket, unggah gambar (US-09, US-10).
-- [ ] Pratinjau, penerbitan, audit log (US-15).
-- [ ] Daftar dan detail event sederhana, pencarian, filter (US-02, US-03).
-- [ ] Event contoh dan tugas harian (US-18).
+- [x] Kategori, event, dan jenis tiket (US-09, US-10). Unggah gambar diganti 12 gambar bawaan.
+- [x] Pratinjau, penerbitan, audit log (US-15).
+- [x] Daftar dan detail event, pencarian, filter (US-02, US-03).
+- [x] Event contoh dan tugas harian (US-18).
+- [x] Dashboard dengan animasi dan pilihan mode terang atau gelap.
 
 **Selesai jika:** admin bisa menerbitkan event, dan T-43, T-50 sampai T-52, T-63, serta T-64 lolos.
 

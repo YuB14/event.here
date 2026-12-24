@@ -49,17 +49,17 @@ prisma/
   migrations/
 src/
   app/
-    (public)/          landing page, events
-    (auth)/            login, register, reset password
-    dashboard/         area customer
-    admin/             area admin
+    page.tsx, events/  landing page, daftar dan detail event
+    login/, register/
+    (account)/         halaman setelah login, dengan kerangka yang sama
+      dashboard/       area customer
+      admin/           area admin
     api/               webhook, cron, auth, check-in, ekspor
   components/
     ui/                tombol, input, dialog
     three/             adegan 3D
   features/            events, orders, payments, tickets, check-in, users, demo
     <fitur>/
-      actions.ts       Server Actions: pintu masuk dari formulir
       service.ts       aturan bisnis
       queries.ts       pembacaan data
       schema.ts        skema Zod
@@ -69,18 +69,17 @@ src/
 
 Aturan:
 
-- `actions.ts` dan route handler hanya memeriksa sesi, memvalidasi input, lalu memanggil `service.ts`.
+- Route handler hanya memeriksa sesi, memvalidasi input, lalu memanggil `service.ts`.
 - `service.ts` dan `queries.ts` memakai `import "server-only"` agar tidak pernah masuk ke browser.
 - Komponen tidak memanggil Prisma langsung.
-- `proxy.ts` hanya untuk kenyamanan pengalihan. Hak akses tetap diperiksa di setiap action, route handler, dan query.
+- `proxy.ts` hanya untuk kenyamanan pengalihan. Hak akses tetap diperiksa di setiap route handler dan query.
 
 ## 4. Pembagian jalur
 
 | Jalur | Dipakai untuk |
 | --- | --- |
 | Server Component → `queries.ts` | Menampilkan data |
-| Server Action | Formulir dan tombol di dalam aplikasi |
-| Route handler (`/api/*`) | Webhook, cron, login, check-in, unggah, ekspor |
+| Route handler (`/api/*`) | Semua perubahan data dari formulir dan tombol, serta login, webhook, dan cron |
 
 ## 5. Proses kritis
 
@@ -167,7 +166,8 @@ Semua langkah idempotent dan bekerja per kelompok kecil. Pemilik proyek dapat me
 ## 6. Cache
 
 - Aktifkan `cacheComponents`. Daftar dan detail event memakai `"use cache"` dengan `cacheTag("events")` dan masa simpan pendek, karena status "berlangsung" berubah seiring waktu.
-- Setelah admin mengubah event, Server Action memanggil `updateTag("events")`.
+- Setelah admin mengubah event, route handler memanggil `expireEvents()`, yaitu `revalidateTag("events", { expire: 0 })`, sehingga perubahannya langsung terlihat.
+- Landing page dibuat saat build dari isi database. Karena itu build membutuhkan `DATABASE_URL` dan tabel yang sudah dimigrasi.
 - Sisa kuota, data pribadi, dan seluruh dashboard tidak disimpan di cache bersama. Bagian dinamis dibungkus `<Suspense>`.
 - Kuota di layar hanya informasi. Keputusan akhir selalu ada di database.
 

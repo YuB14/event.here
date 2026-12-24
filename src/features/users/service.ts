@@ -3,6 +3,7 @@ import { isAPIError } from "better-auth/api";
 import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
+import { writeAudit } from "@/features/audit/log";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -47,28 +48,29 @@ export async function deleteOwnAccount(user: CurrentUser, password: string, head
   await getDb().user.delete({ where: { id: user.id } }).catch(explain);
 }
 
-export async function createUser(input: z.infer<typeof createUserSchema>) {
+export async function createUser(admin: CurrentUser, input: z.infer<typeof createUserSchema>) {
   const { password: hasher } = await getAuth().$context;
   const { password, ...profile } = input;
   const id = randomUUID();
+  const account = {
+    id: randomUUID(),
+    accountId: id,
+    providerId: "credential",
+    password: await hasher.hash(password),
+  };
   return getDb()
-    .user.create({
-      data: {
-        id,
-        ...profile,
-        accounts: {
-          create: {
-            id: randomUUID(),
-            accountId: id,
-            providerId: "credential",
-            password: await hasher.hash(password),
-          },
-        },
-      },
-      select: columns,
+    .$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: { id, ...profile, accounts: { create: account } },
+        select: columns,
+      });
+      await writeAudit(tx, { actorId: admin.id, action: "user.create", entityId: id, label: roleLabel(user.role) });
+      return user;
     })
     .catch(explain);
 }
+
+const roleLabel = (role: string) => (role === "ADMIN" ? "Admin" : "Customer");
 
 /** Admin tidak bisa mengunci dirinya sendiri, sehingga selalu ada admin yang tersisa. */
 function rejectSelf(admin: CurrentUser, id: string) {
@@ -77,16 +79,24 @@ function rejectSelf(admin: CurrentUser, id: string) {
 
 export async function updateUser(admin: CurrentUser, id: string, input: z.infer<typeof updateUserSchema>) {
   rejectSelf(admin, id);
-  const { count } = await getDb().user.updateMany({ where: { id, isDemo: false }, data: input });
-  if (count === 0) {
-    const exists = await getDb().user.count({ where: { id } });
-    if (exists) throw new AppError("INVALID_STATE", "Akun demo tidak bisa diubah.");
-    throw new AppError("NOT_FOUND", "Pengguna tidak ditemukan.");
-  }
-  return getDb().user.findUniqueOrThrow({ where: { id }, select: columns }).catch(explain);
+  return getDb().$transaction(async (tx) => {
+    const { count } = await tx.user.updateMany({ where: { id, isDemo: false }, data: input });
+    if (count === 0) {
+      const exists = await tx.user.count({ where: { id } });
+      if (exists) throw new AppError("INVALID_STATE", "Akun demo tidak bisa diubah.");
+      throw new AppError("NOT_FOUND", "Pengguna tidak ditemukan.");
+    }
+    await writeAudit(tx, { actorId: admin.id, action: "user.update", entityId: id, label: roleLabel(input.role) });
+    return tx.user.findUniqueOrThrow({ where: { id }, select: columns });
+  });
 }
 
 export async function deleteUser(admin: CurrentUser, id: string) {
   rejectSelf(admin, id);
-  await getDb().user.delete({ where: { id } }).catch(explain);
+  await getDb()
+    .$transaction(async (tx) => {
+      const { role } = await tx.user.delete({ where: { id }, select: { role: true } });
+      await writeAudit(tx, { actorId: admin.id, action: "user.delete", entityId: id, label: roleLabel(role) });
+    })
+    .catch(explain);
 }

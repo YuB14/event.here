@@ -7,7 +7,7 @@ const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: "tests/e2e",
-  globalSetup: "./tests/migrate.ts",
+  globalSetup: "./tests/e2e/setup.ts",
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: 2,

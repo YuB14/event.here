@@ -15,7 +15,9 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "admin:grant": "node scripts/grant-admin.mjs"
+    "admin:grant": "node scripts/grant-admin.mjs",
+    "db:seed": "node scripts/demo.mjs seed",
+    "demo:refresh": "node scripts/demo.mjs refresh"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

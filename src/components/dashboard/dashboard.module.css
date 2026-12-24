@@ -1,0 +1,43 @@
+/* Penanda menu: sobekan tiket dengan lubang di kedua sisi */
+.stub {
+  --hole: 6px;
+  border-radius: 8px;
+  mask:
+    radial-gradient(circle var(--hole) at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--hole) at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+.drawer {
+  translate: -100% 0;
+  transition:
+    translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    display 0.28s allow-discrete,
+    overlay 0.28s allow-discrete;
+}
+.drawer[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .drawer[open] {
+    translate: -100% 0;
+  }
+}
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition: none;
+  }
+}
+
+/* Tumpukan poster yang mengembang saat panelnya disorot */
+.fan > * {
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transform: translateX(calc(var(--n) * 26px)) rotate(calc(var(--n) * 5deg));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .panel:hover .fan > * {
+    transform: translateX(calc(var(--n) * 48px)) rotate(calc(var(--n) * 9deg));
+  }
+}

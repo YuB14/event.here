@@ -1,5 +1,6 @@
 import "server-only";
 import { getSessionCookie } from "better-auth/cookies";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -40,6 +41,8 @@ export async function requireAdminWrite(requestHeaders: Headers) {
 
 export const getPageUser = cache(async () => {
   const requestHeaders = await headers();
+  // Sesi dan halaman akun membaca jam, jadi tunggu permintaan sungguhan, bukan prefetch.
+  await io();
   // Pengunjung tanpa cookie tidak perlu menyentuh database.
   return getSessionCookie(requestHeaders) ? findUser(requestHeaders) : null;
 });

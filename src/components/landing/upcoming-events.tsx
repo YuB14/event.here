@@ -1,11 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, preloadFeatures } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ticketLoginHref } from "@/features/events/links";
-import type { EventSummary } from "@/features/events/sample-events";
+import { EventCard } from "@/components/events/event-card";
+import type { EventSummary } from "@/features/events/summary";
 import { Reveal } from "./reveal";
 import { TiltCard } from "./tilt-card";
 
@@ -28,7 +27,7 @@ export function UpcomingEvents({ events }: { events: EventSummary[] }) {
         <h2 id="upcoming-title" className="text-[clamp(1.6rem,3.2vw,2.4rem)]">
           Akan datang
         </h2>
-        <p className="mt-2 text-muted">Pilih event untuk mengambil tiket. Kamu perlu masuk dulu.</p>
+        <p className="mt-2 text-muted">Pilih event untuk melihat detail dan tiketnya.</p>
         {events.length === 0 ? (
           <p className="mt-6">Belum ada event baru. Coba lagi besok.</p>
         ) : (
@@ -73,52 +72,12 @@ export function UpcomingEvents({ events }: { events: EventSummary[] }) {
                 ))}
               </AnimatePresence>
             </ul>
+            <Link href="/events" className="mt-10 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              Cari di semua event
+            </Link>
           </MotionConfig>
         )}
       </div>
     </section>
-  );
-}
-
-function EventCard({ event }: { event: EventSummary }) {
-  return (
-    <article className="group relative flex h-full flex-col transition-transform duration-150 motion-safe:hover:-translate-y-1">
-      <div className="relative aspect-video overflow-clip rounded-card">
-        <Image
-          src={event.image}
-          alt={event.imageAlt}
-          fill
-          className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-106"
-        />
-        <p
-          aria-hidden="true"
-          className="absolute bottom-3 left-3 rounded-lg bg-cream px-2.5 py-1.5 text-center text-stage"
-        >
-          <span className="block font-display text-[1.35rem] leading-none font-extrabold">
-            {event.startDay}
-          </span>
-          <span className="block text-[13px] leading-tight font-semibold">{event.startMonth}</span>
-        </p>
-      </div>
-      <h3 className="mt-3.5 mb-1 text-lg leading-tight">
-        <Link
-          href={ticketLoginHref(event.slug)}
-          className="after:absolute after:inset-0 after:rounded-card"
-        >
-          {event.title}
-        </Link>
-      </h3>
-      <p className="text-sm text-muted">
-        {event.startLabel}. {event.city}
-      </p>
-      <p className="mt-auto flex items-baseline justify-between gap-3 pt-2.5 font-semibold">
-        <span>{event.priceLabel}</span>
-        {event.remaining < 10 ? (
-          <span className="text-sm text-danger">Sisa {event.remaining}</span>
-        ) : (
-          <span className="text-sm font-normal text-muted">{event.category}</span>
-        )}
-      </p>
-    </article>
   );
 }

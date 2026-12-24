@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { getEnv } from "./env";
 import { AppError } from "./errors";
@@ -25,6 +26,7 @@ export function route<P = Record<string, never>>(handler: Handler<P>, status = 2
     try {
       checkOrigin(request);
       const data = await handler(request, await context.params);
+      if (data instanceof Response) return data;
       if (data === undefined) return new Response(null, { status: 204 });
       return Response.json({ data }, { status, headers: { "Cache-Control": "private, no-store" } });
     } catch (error) {
@@ -32,6 +34,8 @@ export function route<P = Record<string, never>>(handler: Handler<P>, status = 2
         const { code, message, fieldErrors } = error;
         return Response.json({ error: { code, message, fieldErrors } }, { status: error.status });
       }
+      // Sinyal internal Next.js, misalnya saat build menandai rute ini dinamis.
+      unstable_rethrow(error);
       console.error("Kesalahan API:", error instanceof Error ? error.name : "tidak dikenal");
       return Response.json(
         { error: { code: "INTERNAL_ERROR", message: "Terjadi kesalahan. Coba lagi." } },

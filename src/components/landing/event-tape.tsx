@@ -1,4 +1,4 @@
-import type { EventSummary } from "@/features/events/sample-events";
+import type { EventSummary } from "@/features/events/summary";
 import styles from "./landing.module.css";
 
 /** Hiasan: semua event yang sama tersedia sebagai kartu di bawahnya. */

@@ -33,8 +33,9 @@ Bahasa visualnya diambil dari poster festival dan tiket kertas: bidang warna rat
 | `warning` | `#855600` | `#F5C344` | Menunggu, sudah dipakai |
 | `danger` | `#B3123F` | `#FF8FAB` | Gagal, batal |
 
-- Definisikan token di `src/app/globals.css`, lalu daftarkan lewat `@theme`. Jangan menulis kode warna langsung di komponen.
-- Font judul, angka besar, dan pita: **Anybody**, tebal 800–900 dan lebar 112–125%. Muat lewat `next/font/google` dengan sumbu `wdth`. Teks lain: **Geist**, yang sudah terpasang. `body` di `globals.css` saat ini memakai Arial, sehingga perlu diganti ke `var(--font-sans)`.
+- Token ditulis dengan `light-dark()` di `src/app/globals.css`, lalu didaftarkan lewat `@theme`. Jangan menulis kode warna langsung di komponen.
+- Font judul, angka besar, dan pita: **Anybody**, tebal 800–900 dan lebar 112–125%. Muat lewat `next/font/google` dengan sumbu `wdth`. Teks lain: **Geist**, yang sudah terpasang.
+- Tema mengikuti perangkat sampai pengguna memilih sendiri. Pilihan disimpan di browser dan dipasang di `data-theme` sebelum halaman digambar. Untuk kelas khusus gelap, pakai varian `dark:`.
 - Kontras minimum 4,5:1 untuk teks biasa dan 3:1 untuk teks besar serta komponen.
 - Jarak mengikuti skala Tailwind (kelipatan 4 px). Radius: kontrol 10 px, kartu 16 px, tiket dan sampul 22 px.
 
@@ -71,7 +72,11 @@ Konsep: tiket tiga dimensi yang mengikuti kursor, dikelilingi serpihan kertas. T
 | Tiket terbit | Terbuka dari lipatan dengan pantulan kecil | 600 ms |
 | Judul hero | Tiap baris naik dari balik garis | 900 ms, sekali |
 | Kartu "Sedang berlangsung" | Miring sampai 3,5° mengikuti mouse | 250 ms |
-| Perpindahan halaman dan filter | View Transitions, jika didukung browser | Bawaan |
+| Sampul event dari kartu ke halaman detail | Berpindah dan membesar (View Transitions) | 400 ms |
+| Ganti tema | Warna baru menyebar sebagai lingkaran dari tombol | 500 ms |
+| Menu dashboard | Penanda tiket kuning meluncur ke menu aktif | Pegas |
+| Angka dan batang ringkasan | Menghitung naik dan terisi, sekali | 900 ms |
+| Perpindahan filter | View Transitions, jika didukung browser | Bawaan |
 
 Gunakan pustaka Motion. Animasikan hanya `transform` dan `opacity`. Dengan reduced motion, hilangkan perpindahan posisi. Konten harus tetap terlihat jika JavaScript gagal dimuat.
 

@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4. Use npm; the lockfile is `package-lock.json`.
 
-The landing page and accounts (Better Auth: register, login, one-click demo, `/dashboard`, `/admin/users`) are built. Events still come from `src/features/events/sample-events.ts`, not the database; tickets and payments do not exist yet. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
+Built: landing page, accounts (Better Auth, one-click demo), events with ticket types, categories and audit log (`/events`, `/admin`), and the daily task. Orders, issued tickets, check-in and payments do not exist yet. PostgreSQL runs through Prisma 7. Ask before adding a dependency. Stay on Prisma 7: Better Auth doesn't support 8. The plan is in `docs/`; `design/` is a static prototype, not app code.
 
 ## Commands
 
@@ -16,7 +16,9 @@ The landing page and accounts (Better Auth: register, login, one-click demo, `/d
 | Browser tests (needs `TEST_DATABASE_URL`; run the build first) | `npm run test:e2e` |
 | Create and apply a migration | `npm run db:migrate` |
 | Make a registered account an admin | `npm run admin:grant -- <email>` |
-| Production build | `npm run build` |
+| Create the sample events | `npm run db:seed` |
+| Reschedule finished sample events | `npm run demo:refresh` |
+| Production build (needs a migrated `DATABASE_URL`) | `npm run build` |
 
 Before calling a code change done, run lint, the type check, and the unit tests. Also run the build when you change routing, caching, or config. Report any failure with its output.
 
@@ -27,6 +29,8 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/lib/`: `db.ts` (`getDb()`), `env.ts` (`getEnv()`). Never read a secret from `process.env` elsewhere.
 - `src/lib/session.ts`: `requireUser()`, `requireAdmin()` (read), `requireAdminWrite()` (change; rejects the demo admin), and `requirePage*()` for pages. `proxy.ts` only redirects early; it is not a security check.
 - `src/lib/api.ts`: wrap every route handler of ours in `route()` and parse bodies with `readBody()`.
+- `src/app/(account)/`: every page behind login; the shell is `src/components/dashboard/shell.tsx`.
+- `src/features/<name>/`: `service.ts` (rules and writes), `queries.ts` (reads), `schema.ts` (Zod). Changes go through `/api` route handlers, not Server Actions. Record admin changes with `src/features/audit/log.ts` in the same transaction, and call `expireEvents()` after changing events.
 - `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.
 - `tests/`: integration and browser tests. Unit tests sit next to the code as `*.test.ts`.
 - `public/`: static files, served from `/`.
@@ -47,7 +51,8 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 
 - Tailwind 4 is configured in CSS: add tokens under `@theme` in `globals.css`. There is no `tailwind.config.*`.
 - Tailwind runs through the `@tailwindcss/turbopack` loader in `next.config.ts`, not PostCSS. Keep that rule, and don't add a PostCSS config.
-- Dark mode follows `prefers-color-scheme`. Check new UI in both themes.
+- Color tokens use `light-dark()`. The theme follows the device unless the user picks one (`data-theme` on `<html>`). Check new UI in both themes.
+- Every animation must respect `prefers-reduced-motion`.
 
 ## Boundaries
 

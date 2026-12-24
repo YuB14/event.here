@@ -117,8 +117,8 @@ Semua tabel memiliki `created_at`; tabel yang bisa berubah juga memiliki `update
 | --- | --- | --- |
 | `category_id` | uuid | Kategori |
 | `slug` | text, unik | Tidak berubah setelah terbit |
-| `title`, `summary`, `description` | text | Deskripsi disimpan sebagai Markdown |
-| `cover_image_url`, `cover_image_alt` | text? | Wajib sebelum terbit |
+| `title`, `summary`, `description` | text | Deskripsi berupa teks biasa; baris kosong memisahkan paragraf |
+| `cover_image_url`, `cover_image_alt` | text? | Salah satu dari 12 gambar bawaan di `covers.ts`; wajib sebelum terbit |
 | `venue_type` | enum | Offline atau online |
 | `venue_name`, `address`, `city` | text? | Wajib untuk event offline |
 | `online_url` | text? | Hanya untuk pemilik tiket |
@@ -187,7 +187,7 @@ Percobaan baru hanya dibuat jika token sebelumnya gagal didapat. Jika dua percob
 `order_id?`, `recipient`, `template`, `dedupe_key` (unik), `status`, `attempts`, `last_error?`, `sent_at?`.
 
 ### `audit_logs`
-`actor_id`, `action`, `entity_type`, `entity_id`, `metadata` (jsonb). Hanya ditambah, tidak pernah diubah.
+`actor_id`, `action`, `entity_type`, `entity_id`, `metadata` (jsonb). Hanya ditambah, tidak pernah diubah. `actor_id` sengaja bukan foreign key, agar catatan tetap ada setelah akun dihapus.
 
 ## 4. Aturan di database
 
@@ -276,7 +276,7 @@ Event di landing page: `status = 'PUBLISHED' AND ends_at > now()`, urut `starts_
 
 - Pengembangan: `npx prisma migrate dev`. Produksi: `npx prisma migrate deploy`. Jangan memakai `db push` di produksi.
 - Perubahan yang menghapus atau mengganti nama kolom dilakukan bertahap: tambah, pindahkan data, alihkan kode, baru hapus.
-- Seed berisi kategori, event contoh, dan akun admin demo. Karena ini situs demo, seed juga dijalankan di versi online dan aman diulang.
+- `npm run db:seed` membuat kategori dan event contoh. Karena ini situs demo, seed juga dijalankan di versi online dan aman diulang. Akun admin demo dibuat otomatis saat tombolnya pertama kali ditekan.
 - Event contoh memuat minimal dua event panjang dengan jadwal bersilangan, supaya selalu ada yang sedang berlangsung, serta beberapa event akan datang.
 - Admin pertama dibuat dengan skrip yang menaikkan role akun milik pemilik proyek, bukan lewat halaman publik.
 

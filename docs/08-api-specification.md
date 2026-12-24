@@ -1,30 +1,12 @@
 # 08. Spesifikasi API
 
-Aplikasi punya dua pintu masuk ke server:
-
-- **Server Actions**: fungsi server yang dipanggil formulir dan tombol. Bukan API publik, tetapi tetap bisa dipanggil orang lain, jadi wajib memeriksa akses dan input.
-- **Route handlers** (`/api/*`): endpoint HTTP untuk webhook, cron, check-in, unggah, dan ekspor.
+Semua perubahan data melewati **route handlers** (`/api/*`), yaitu endpoint HTTP yang dipanggil formulir, tombol, webhook, dan cron. Siapa pun bisa memanggilnya, jadi masing-masing memeriksa akses dan input.
 
 Data untuk tampilan dibaca langsung oleh Server Component melalui `queries.ts`, tanpa endpoint tambahan.
 
 ## 1. Format hasil
 
-Server Action:
-
-```ts
-type ActionResult<T> =
-  | { ok: true; data: T }
-  | {
-      ok: false;
-      error: {
-        code: ErrorCode;
-        message: string;
-        fieldErrors?: Record<string, string[]>;
-      };
-    };
-```
-
-Route handler mengembalikan `{ "data": ... }` jika berhasil dan `{ "error": { "code", "message" } }` jika gagal.
+Route handler mengembalikan `{ "data": ... }` jika berhasil dan `{ "error": { "code", "message", "fieldErrors" } }` jika gagal. `fieldErrors` hanya ada jika kesalahannya milik isian tertentu.
 
 | Kode | HTTP | Arti |
 | --- | --- | --- |
@@ -43,7 +25,9 @@ Route handler mengembalikan `{ "data": ... }` jika berhasil dan `{ "error": { "c
 | `PAYMENT_UNAVAILABLE` | 503 | Midtrans tidak bisa dihubungi |
 | `INTERNAL_ERROR` | 500 | Kesalahan server; detail hanya di log |
 
-## 2. Server Actions
+## 2. Tindakan yang belum dibuat
+
+Nama di bawah menjelaskan aturan bisnisnya. Endpoint-nya ditentukan saat milestone terkait dikerjakan, mengikuti pola di bagian 3.
 
 ### Demo
 
@@ -51,7 +35,7 @@ Masuk demo adalah endpoint Better Auth, lihat bagian 3. Dibatasi per IP, dan aku
 
 ### Customer
 
-| Action | Input | Hasil |
+| Tindakan | Input | Hasil |
 | --- | --- | --- |
 | `createOrder` | `eventId`, `items`, `idempotencyKey` | `orderNumber`, `status` |
 | `getPaymentToken` | `orderNumber` | `snapToken` |
@@ -83,16 +67,10 @@ Masuk demo adalah endpoint Better Auth, lihat bagian 3. Dibatasi per IP, dan aku
 
 ### Admin
 
-Semua action di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ONLY` untuk admin demo.
+Semua tindakan di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ONLY` untuk admin demo.
 
-| Action | Input utama | Catatan |
+| Tindakan | Input utama | Catatan |
 | --- | --- | --- |
-| `createEvent`, `updateEvent` | Data event | Event baru selalu draf |
-| `publishEvent`, `unpublishEvent` | `eventId` | Syarat sesuai US-09 dan siklus event |
-| `cancelEvent` | `eventId`, `reason`, `confirmTitle` | Membatalkan tiket dan membuat antrean refund |
-| `deleteEvent` | `eventId` | Hanya jika belum ada pesanan |
-| `createTicketType`, `updateTicketType` | Data tiket | Kuota ≥ `reserved_count` |
-| `createCategory`, `updateCategory`, `deleteCategory` | Data kategori | Hapus hanya jika tidak dipakai |
 | `requestRefund` | `orderNumber`, `reason` | Pesanan lunas menjadi `REFUND_PENDING` |
 | `completeRefund` | `refundId`, `reference` | Menandai refund simulasi selesai |
 | `undoCheckIn` | `ticketId`, `reason` | Dicatat di audit log |
@@ -100,6 +78,8 @@ Semua action di bawah memakai `requireAdminWrite()` dan menjawab `DEMO_READ_ONLY
 | `rotateTicketQr` | `ticketId` | QR lama tidak berlaku |
 
 ## 3. Route handlers
+
+Webhook, check-in, dan ekspor belum dibuat.
 
 Arti method: `GET` membaca, `POST` membuat, `PUT` mengganti seluruh data, `PATCH` mengubah sebagian, `DELETE` menghapus. Semua route handler buatan sendiri dibungkus `route()` di `src/lib/api.ts`, yang memeriksa header `Origin` dan menyeragamkan jawaban. `DELETE` yang berhasil menjawab 204 tanpa isi.
 
@@ -114,9 +94,20 @@ Arti method: `GET` membaca, `POST` membuat, `PUT` mengganti seluruh data, `PATCH
 | `GET /api/admin/users/[id]` | Admin | Satu pengguna |
 | `PUT /api/admin/users/[id]` | Admin, bukan demo | Ganti `name` dan `role` |
 | `DELETE /api/admin/users/[id]` | Admin, bukan demo | Hapus pengguna |
+| `GET /api/events` | Publik | Cari event terbit; parameter di bagian 5 |
+| `GET /api/events/[slug]` | Publik | Detail event dan tiketnya. Tautan event online tidak pernah disertakan |
+| `GET, POST /api/admin/events` | Admin; `POST` bukan demo | Daftar (`q`, `status`, `page`) dan buat. Event baru selalu draf |
+| `GET /api/admin/events/[id]` | Admin | Satu event beserta tiketnya |
+| `PUT /api/admin/events/[id]` | Admin, bukan demo | Ganti seluruh data. Ditolak jika sudah dibatalkan |
+| `PATCH /api/admin/events/[id]` | Admin, bukan demo | `action`: `publish`, `unpublish`, atau `cancel` (dengan `reason` dan `confirmTitle`). Mulai M7, `cancel` juga membatalkan tiket dan membuat antrean refund |
+| `DELETE /api/admin/events/[id]` | Admin, bukan demo | Hanya jika belum ada tiket terpesan |
+| `POST /api/admin/events/[id]/ticket-types` | Admin, bukan demo | Tambah jenis tiket |
+| `PUT, DELETE /api/admin/ticket-types/[id]` | Admin, bukan demo | Kuota ≥ `reserved_count`. Tiket aktif terakhir di event terbit tidak bisa dihapus |
+| `GET, POST /api/admin/categories` | Admin; `POST` bukan demo | Daftar dan tambah |
+| `PUT, DELETE /api/admin/categories/[id]` | Admin, bukan demo | Hapus hanya jika tidak dipakai |
+| `GET /api/admin/audit-logs` | Admin | Riwayat perubahan: `page`. Disamarkan untuk admin demo |
 | `POST /api/webhooks/midtrans` | Signature | Notifikasi pembayaran |
 | `POST /api/admin/check-ins` | Admin, bukan demo | Check-in tiket |
-| `POST /api/admin/uploads` | Admin, bukan demo | Izin unggah gambar ke Vercel Blob |
 | `GET /api/admin/events/[id]/attendees/export` | Admin, bukan demo | Unduh CSV |
 | `GET /api/cron/daily` | Rahasia cron | Tugas harian di [06-system-architecture.md](06-system-architecture.md) |
 | `GET /api/health` | Publik | `{ "data": { "status": "ok" } }`, tanpa detail sistem |

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import { DemoButton } from "@/components/account/demo-button";
-import type { EventSummary } from "@/features/events/sample-events";
+import type { EventSummary } from "@/features/events/summary";
 import { PauseButton, useMotionControl } from "./motion-control";
 import { SceneBoundary, use3d } from "./scene-support";
 

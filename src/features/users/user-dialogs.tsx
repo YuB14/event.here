@@ -1,84 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/ui/button-link";
+import { Dialog, DialogButtons, useDialogRequest } from "@/components/ui/dialog";
 import { Field, FormMessage, RoleSelect } from "@/components/ui/field";
-import { callApi } from "@/lib/api-client";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./schema";
 
-type Errors = { message: string; fields?: Record<string, string[]> };
 type User = { id: string; name: string; role: "CUSTOMER" | "ADMIN"; isDemo: boolean };
-
-/** Dialog bawaan browser: fokus terkunci di dalam dan Esc menutupnya. */
-function useDialogRequest() {
-  const router = useRouter();
-  const ref = useRef<HTMLDialogElement>(null);
-  const [pending, setPending] = useState(false);
-  const [errors, setErrors] = useState<Errors | null>(null);
-
-  async function send(method: string, path: string, body?: unknown) {
-    setPending(true);
-    setErrors(null);
-    const result = await callApi(method, path, body);
-    setPending(false);
-    if (!result.ok) return setErrors({ message: result.error.message, fields: result.error.fieldErrors });
-    ref.current?.close();
-    router.refresh();
-  }
-
-  const request = {
-    pending,
-    errors,
-    send,
-    open: () => ref.current?.showModal(),
-    close: () => ref.current?.close(),
-    clear: () => setErrors(null),
-  };
-  return [ref, request] as const;
-}
-
-type RequestState = ReturnType<typeof useDialogRequest>[1];
-type DialogProps = {
-  title: string;
-  dialogRef: RefObject<HTMLDialogElement | null>;
-  onClose: () => void;
-  children: ReactNode;
-};
-
-function Dialog({ title, dialogRef, onClose, children }: DialogProps) {
-  const id = useId();
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={id}
-      onClose={onClose}
-      className="m-auto w-[min(440px,calc(100%-32px))] rounded-card border border-line bg-surface p-6 text-ink backdrop:bg-black/60"
-    >
-      <h2 id={id} className="mb-5 text-2xl wrap-anywhere">
-        {title}
-      </h2>
-      {children}
-    </dialog>
-  );
-}
-
-function DialogButtons({ request, label }: { request: RequestState; label: string }) {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <button type="submit" className={buttonClass({ size: "small" })} disabled={request.pending}>
-        {request.pending ? "Memproses…" : label}
-      </button>
-      <button
-        type="button"
-        className={buttonClass({ variant: "outline", size: "small" })}
-        onClick={request.close}
-      >
-        Batal
-      </button>
-    </div>
-  );
-}
 
 export function CreateUser({ disabled }: { disabled: boolean }) {
   const [dialogRef, request] = useDialogRequest();

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getPageUser } from "@/lib/session";
 
@@ -14,11 +15,12 @@ export function SiteHeader() {
           Event Platform
         </Link>
         <Link
-          href="/#akan-datang"
+          href="/events"
           className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-sunken sm:flex"
         >
           Event
         </Link>
+        <ThemeToggle className="max-sm:hidden" />
         <Suspense fallback={<GuestLinks />}>
           <AccountLinks />
         </Suspense>

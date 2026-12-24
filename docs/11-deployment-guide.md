@@ -1,6 +1,6 @@
 # 11. Panduan Deployment
 
-Target: Vercel Hobby dengan PostgreSQL terkelola dan Midtrans sandbox. Prisma, tes, dan CI sudah terpasang; database dan Vercel belum dibuat.
+Target: Vercel Hobby dengan PostgreSQL terkelola dan Midtrans sandbox. Database, Vercel, tes, dan CI sudah berjalan.
 
 ## 1. Lingkungan
 
@@ -29,8 +29,7 @@ Preview tidak boleh terhubung ke database demo yang online.
 | `TEST_DATABASE_URL` | Ya | M0 | Database terpisah khusus tes integrasi, hanya lokal dan CI |
 | `BETTER_AUTH_SECRET` | Ya | M1 | Acak, minimal 32 byte |
 | `BETTER_AUTH_URL` | Tidak | M1 | URL aplikasi. Boleh kosong: otomatis di Vercel, `localhost:3000` di laptop |
-| `BLOB_READ_WRITE_TOKEN` | Ya | M2 | Dari Vercel Blob |
-| `CRON_SECRET` | Ya | M2 | Acak, minimal 16 karakter |
+| `CRON_SECRET` | Ya | M2 | Acak, minimal 16 karakter. Tanpa ini tugas harian ditolak |
 | `TICKET_QR_SECRET` | Ya | M4 | Acak, minimal 32 byte |
 | `MIDTRANS_SERVER_KEY` | Ya | M6 | Kunci sandbox untuk memanggil API |
 | `MIDTRANS_SIGNATURE_SECRET_KEY` | Ya | M6 | Kunci sandbox untuk memeriksa webhook |
@@ -54,11 +53,11 @@ Jangan pernah mengisi kunci produksi Midtrans. Aplikasi hanya memanggil alamat s
 ```bash
 npm ci
 npx prisma migrate dev
-npx prisma db seed
+npm run db:seed
 npm run dev
 ```
 
-Isi `.env.local` lebih dulu. Tanpa Neon, `npx prisma dev` menjalankan PostgreSQL lokal sementara dan mencetak alamatnya. Perintah migrasi dan seed baru berguna setelah ada tabel di M1.
+Isi `.env.local` lebih dulu. Tanpa Neon, `npx prisma dev` menjalankan PostgreSQL lokal sementara dan mencetak alamatnya.
 
 Webhook Midtrans tidak bisa dikirim ke `localhost`. Gunakan tunnel HTTPS (alamat publik sementara yang diteruskan ke komputer), atau andalkan pemeriksaan status saat halaman pesanan dibuka.
 
@@ -95,7 +94,10 @@ Jalankan sebagai langkah terpisah sebelum kode baru aktif, bukan di setiap build
 
 ```bash
 npx prisma migrate deploy
+npm run db:seed
 ```
+
+Build membaca database untuk membuat landing page. Jika tabelnya belum ada, build gagal dan versi lama tetap online. Preview juga membutuhkan `DATABASE_URL` sendiri.
 
 Migrasi harus tetap cocok dengan versi aplikasi sebelumnya, karena keduanya sempat berjalan bersamaan.
 

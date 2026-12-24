@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function SiteFooter() {
   return (
@@ -8,7 +9,7 @@ export function SiteFooter() {
     >
       <div className="shell flex flex-wrap items-center gap-x-7 gap-y-1 py-6 text-[15px]">
         <span className="mr-auto py-2">Event Platform, versi demo</span>
-        <Link href="/#akan-datang" className="py-3 text-white underline">
+        <Link href="/events" className="py-3 text-white underline">
           Event
         </Link>
         <Link href="/#cara-kerja" className="py-3 text-white underline">
@@ -17,6 +18,7 @@ export function SiteFooter() {
         <Link href="/login" className="py-3 text-white underline">
           Masuk
         </Link>
+        <ThemeToggle className="text-white hover:bg-white/10" />
       </div>
     </footer>
   );

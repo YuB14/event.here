@@ -33,7 +33,7 @@ Situs ini demo tanpa uang sungguhan, tetapi bisa diakses siapa saja dan dapat me
 | Ekspor peserta | Tidak | Tidak | Tidak | Ya |
 | Mengelola event, refund, check-in | Tidak | Tidak | Tidak | Ya |
 
-- Setiap Server Action, route handler, dan query pribadi memanggil `requireUser()`, `requireAdmin()` untuk membaca, atau `requireAdminWrite()` untuk mengubah. `createOrder` juga menolak admin demo.
+- Setiap route handler dan query pribadi memanggil `requireUser()`, `requireAdmin()` untuk membaca, atau `requireAdminWrite()` untuk mengubah. `createOrder` juga menolak admin demo.
 - Kode tiket, tautan event online, dan isi pesan audit yang memuat data pribadi juga disembunyikan dari admin demo.
 - Pencarian peserta berdasarkan nama atau email dimatikan untuk admin demo. Hasil pencarian bisa mengungkap data yang disamarkan. `proxy.ts`, layout, dan tombol tersembunyi **bukan** pengaman.
 - Query milik customer selalu menyertakan `user_id` dari sesi, bukan dari input.
@@ -88,7 +88,7 @@ Penghitung harus disimpan di database atau Redis. Memori aplikasi tidak bisa dia
 - Header: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
 - `Permissions-Policy` hanya mengizinkan kamera untuk situs sendiri.
 - CSP perlu mengizinkan domain Midtrans Snap. Mulai dengan mode *report-only*, uji pembayaran sandbox, baru diberlakukan.
-- Webhook dan cron tidak memakai cookie. Route handler lain yang mengubah data harus memeriksa header `Origin`; Server Actions sudah melakukannya secara bawaan.
+- Webhook dan cron tidak memakai cookie. Route handler lain yang mengubah data harus memeriksa header `Origin` (sudah dilakukan `route()`).
 
 ## 9. Rahasia
 

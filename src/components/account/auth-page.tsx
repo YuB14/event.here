@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { FlatTicket } from "@/components/landing/flat-ticket";
+import landing from "@/components/landing/landing.module.css";
+import { TiltCard } from "@/components/landing/tilt-card";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { ticketEvent } from "@/features/events/queries";
+import { getPublicEvent } from "@/features/events/queries";
 import { safePath } from "@/lib/safe-path";
 import { getPageUser } from "@/lib/session";
 import { AuthForm } from "./auth-form";
@@ -23,14 +26,38 @@ export function AuthPage({ mode, searchParams }: AuthPageProps) {
   return (
     <>
       <SiteHeader />
-      <main id="konten" className="shell flex-1 py-12 md:py-20">
-        <div className="mx-auto max-w-[440px]">
-          <h1 className="text-[clamp(2rem,4.6vw,3.25rem)]">{copy[mode].title}</h1>
-          <Suspense fallback={<div className="min-h-[560px]" />}>
-            <AuthContent mode={mode} searchParams={searchParams} />
-          </Suspense>
+      <div className="grid flex-1 lg:grid-cols-2">
+        <div
+          data-brand
+          aria-hidden="true"
+          className="relative isolate hidden place-items-center overflow-clip bg-coral p-12 text-stage lg:grid"
+        >
+          <div>
+            <div className={landing.beam} />
+            <div className={landing.beam} />
+          </div>
+          <div className="w-full max-w-[460px]">
+            <p className="mb-12 font-display text-[clamp(2.600rem,4.200vw,4rem)] leading-none font-black [font-stretch:118%]">
+              Satu tiket, langsung masuk.
+            </p>
+            <div className="-rotate-6">
+              <div className="floaty">
+                <TiltCard>
+                  <FlatTicket />
+                </TiltCard>
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
+        <main id="konten" className="shell py-12 md:py-16">
+          <div className="mx-auto max-w-[440px]">
+            <h1 className="text-[clamp(2rem,4.600vw,3.250rem)]">{copy[mode].title}</h1>
+            <Suspense fallback={<div className="min-h-[560px]" />}>
+              <AuthContent mode={mode} searchParams={searchParams} />
+            </Suspense>
+          </div>
+        </main>
+      </div>
       <SiteFooter />
     </>
   );
@@ -38,15 +65,12 @@ export function AuthPage({ mode, searchParams }: AuthPageProps) {
 
 async function AuthContent({ mode, searchParams }: AuthPageProps) {
   const [{ next }, user] = await Promise.all([searchParams, getPageUser()]);
-  const event = await ticketEvent(next);
   const path = safePath(next, "/");
-  const target = event
-    ? `/dashboard?event=${event.slug}`
-    : /^\/(dashboard|admin)(\/|\?|$)/.test(path)
-      ? path
-      : undefined;
+  const target = /^\/(dashboard|admin|events)(\/|\?|$)/.test(path) ? path : undefined;
   if (user) redirect(target ?? (user.role === "ADMIN" ? "/admin" : "/dashboard"));
 
+  const slug = /^\/events\/([^/?]+)$/.exec(path)?.[1];
+  const event = slug && (await getPublicEvent(slug));
   const { other, link, href } = copy[mode];
   return (
     <>
@@ -59,14 +83,12 @@ async function AuthContent({ mode, searchParams }: AuthPageProps) {
         <AuthForm mode={mode} next={target ?? "/dashboard"} />
       </div>
       {mode === "login" && (
-        <p className="mt-4 text-sm text-muted">
-          Lupa password? Reset lewat email tidak tersedia di situs demo ini.
-        </p>
+        <p className="mt-4 text-sm text-muted">Lupa password? Reset lewat email tidak tersedia di situs demo ini.</p>
       )}
       <p className="mt-6">
         {other}{" "}
         <Link
-          href={typeof next === "string" ? `${href}?next=${encodeURIComponent(next)}` : href}
+          href={target ? `${href}?next=${encodeURIComponent(target)}` : href}
           className="font-semibold underline underline-offset-4"
         >
           {link}
@@ -76,11 +98,9 @@ async function AuthContent({ mode, searchParams }: AuthPageProps) {
         <h2 id="demo-title" className="text-xl">
           Coba tanpa mendaftar
         </h2>
-        <p className="mt-2 mb-5 text-muted">
-          Sekali klik langsung masuk. Admin demo hanya bisa melihat data.
-        </p>
+        <p className="mt-2 mb-5 text-muted">Sekali klik langsung masuk. Admin demo hanya bisa melihat data.</p>
         <div className="grid gap-3">
-          <DemoButton role="customer" next={event && target} />
+          <DemoButton role="customer" next={event ? target : undefined} />
           <DemoButton role="admin" />
         </div>
       </section>
