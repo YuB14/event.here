@@ -32,7 +32,7 @@ Before calling a code change done, run lint, the type check, and the unit tests.
 - `src/app/(account)/`: every page behind login; the shell is `src/components/dashboard/shell.tsx`. Every folder with a `page.tsx` needs its own `loading.tsx`; one in a parent folder does not cover it.
 - `src/features/<name>/`: `service.ts` (rules and writes), `queries.ts` (reads), `schema.ts` (Zod). Changes go through `/api` route handlers, not Server Actions. Record admin changes with `src/features/audit/log.ts` in the same transaction, and call `expireEvents()` after changing events.
 - `src/features/orders/`: delete orders only through `removeOrders()` in `removal.ts`, which gives the quota back. Lock rows in this order: user, event, order, ticket types by ID. Customer queries always filter by the session's user ID.
-- `src/features/check-in/`: scanning, undo, the attendee list and its CSV export. Check in only through the single conditional `UPDATE` in `service.ts`, so one ticket never succeeds twice.
+- `src/features/check-in/`: scanning, undo, the attendee list and its CSV export. Check in only through the single conditional `UPDATE` in `service.ts`, so one ticket never succeeds twice. The only exception is `src/features/orders/sample-attendees.ts`, which gives sample events fictional attendees and arrivals.
 - `next.config.ts`: security headers. A new external script, image, or API domain is blocked until its Content-Security-Policy allows it.
 - `src/app/privasi/`: the privacy notice. Update it when the app stores new personal data.
 - `prisma/`: schema and migrations. The client is generated into `src/generated/` on install; don't edit or commit it.

@@ -92,6 +92,7 @@ Midtrans ditiru di tes otomatis agar stabil. Alur sandbox yang asli diuji manual
 | T-65 | Pembersihan demo | Akun biasa, admin demo, dan event pemilik tidak berubah; kuota tepat |
 | T-66 | Membuka halaman event publik, login, dan daftar | Label demo tampil |
 | T-67 | `EMAIL_ENABLED=false` | Pendaftaran berjalan dan tiket ada di dashboard |
+| T-68 | Event contoh dibuat, diulang, lalu dijadwalkan ulang | Jumlah terpesan sama dengan jumlah tiket; yang hadir hanya di event berlangsung |
 
 T-60 mendaftar semua endpoint admin secara otomatis. Endpoint baru yang lupa memakai `requireAdminWrite()` harus membuat tes gagal.
 

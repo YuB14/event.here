@@ -11,6 +11,8 @@ import * as publicEventRoute from "@/app/api/events/[slug]/route";
 import * as publicEventsRoute from "@/app/api/events/route";
 import { refreshSamples, seedSamples } from "@/features/events/sample-service";
 import { samples } from "@/features/events/samples";
+import { removeOldDemoUsers } from "@/features/maintenance/daily";
+import { SAMPLE_BUYER_EMAIL } from "@/features/orders/sample-attendees";
 import { DAY } from "@/features/events/time";
 import { getDb } from "@/lib/db";
 import { clearData, demo, register, Visitor } from "./client";
@@ -237,7 +239,55 @@ describe("tugas harian", () => {
     expect(await refreshSamples(db, later)).toBe(0);
     expect(await db.event.count({ where: { isSample: true } })).toBe(samples.length);
     expect(await db.event.findUnique({ where: { id: own.id } })).toEqual(before);
-  });
+    // Menjadwalkan ulang 12 event sekaligus butuh ratusan perintah ke database yang jauh.
+  }, 60_000);
+
+  it("T-68: setiap kursi contoh punya peserta rekaan, dan sebagian sudah hadir", async () => {
+    const people = async () => {
+      const events = await db.event.findMany({
+        where: { isSample: true },
+        select: { slug: true, startsAt: true, ticketTypes: true, tickets: { include: { orderItem: true } } },
+      });
+      for (const { slug, ticketTypes, tickets } of events) {
+        for (const type of ticketTypes) {
+          const issued = tickets.filter(({ status, orderItem }) => status === "ACTIVE" && orderItem.ticketTypeId === type.id);
+          expect(issued.length, `${slug}: ${type.name}`).toBe(type.reservedCount);
+        }
+      }
+      return events;
+    };
+    // Tes sebelumnya menggeser jadwal, jadi mulai dari event baru.
+    await clearData();
+    const now = new Date();
+    await seedSamples(db, now);
+    const first = await people();
+    const reserved = samples.flatMap(({ tickets }) => tickets).reduce((sum, ticket) => sum + ticket.reserved, 0);
+    expect(first.flatMap(({ tickets }) => tickets)).toHaveLength(reserved);
+    for (const { startsAt, tickets } of first) {
+      const arrivals = tickets.flatMap(({ checkedInAt }) => checkedInAt ?? []);
+      if (startsAt > now) expect(arrivals).toEqual([]);
+      else expect(arrivals.every((time) => time >= startsAt && time <= now)).toBe(true);
+    }
+    const present = first.flatMap(({ tickets }) => tickets).filter(({ checkedInAt }) => checkedInAt).length;
+    expect(present).toBeGreaterThan(0);
+
+    // Diulang: tidak ada peserta baru, dan tidak ada yang datang dua kali.
+    await seedSamples(db, now);
+    expect(await db.ticket.count()).toBe(reserved);
+    expect(await db.ticket.count({ where: { checkedInAt: { not: null } } })).toBe(present);
+
+    // Pemilik pesanannya tidak ikut terhapus bersama akun demo lama.
+    await db.user.update({ where: { email: SAMPLE_BUYER_EMAIL }, data: { createdAt: new Date(now.getTime() - 9 * DAY) } });
+    await removeOldDemoUsers();
+    expect(await db.ticket.count()).toBe(reserved);
+
+    // Setelah dijadwalkan ulang, pesertanya baru semua dan jumlahnya tetap.
+    await refreshSamples(db, new Date(now.getTime() + 40 * DAY));
+    const old = new Set(first.flatMap(({ tickets }) => tickets.map(({ id }) => id)));
+    const renewed = (await people()).flatMap(({ tickets }) => tickets);
+    expect(renewed).toHaveLength(reserved);
+    expect(renewed.some(({ id }) => old.has(id))).toBe(false);
+  }, 60_000);
 
   it("menghapus customer demo lama saja", async () => {
     const [oldDemo, newDemo] = [await demo("customer"), await demo("customer")];

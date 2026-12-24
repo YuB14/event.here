@@ -269,6 +269,7 @@ Mengambil akun demo yang akan dibersihkan. Admin demo tidak pernah ikut terhapus
 ```sql
 SELECT id FROM users
 WHERE is_demo AND role = 'CUSTOMER'
+  AND email <> 'peserta@demo.example.com' -- pemilik pesanan rekaan
   AND created_at < now() - interval '24 hours'
 LIMIT 100;
 ```
@@ -281,7 +282,7 @@ Event di landing page: `status = 'PUBLISHED' AND ends_at > now()`, urut `starts_
 
 - Pengembangan: `npx prisma migrate dev`. Produksi: `npx prisma migrate deploy`. Jangan memakai `db push` di produksi.
 - Perubahan yang menghapus atau mengganti nama kolom dilakukan bertahap: tambah, pindahkan data, alihkan kode, baru hapus.
-- `npm run db:seed` membuat kategori dan event contoh. Karena ini situs demo, seed juga dijalankan di versi online dan aman diulang. Akun admin demo dibuat otomatis saat tombolnya pertama kali ditekan.
+- `npm run db:seed` membuat kategori, event contoh, dan peserta rekaannya. Karena ini situs demo, seed juga dijalankan di versi online dan aman diulang. Akun admin demo dibuat otomatis saat tombolnya pertama kali ditekan.
 - Event contoh memuat minimal dua event panjang dengan jadwal bersilangan, supaya selalu ada yang sedang berlangsung, serta beberapa event akan datang.
 - Admin pertama dibuat dengan skrip yang menaikkan role akun milik pemilik proyek, bukan lewat halaman publik.
 

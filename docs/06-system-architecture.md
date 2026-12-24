@@ -152,6 +152,7 @@ Jika `EMAIL_ENABLED=true`, email dicatat di tabel `email_messages` dalam transak
 - **Admin demo:** satu akun `ADMIN` dengan `is_demo`. `requireAdmin()` mengizinkan membaca, sedangkan `requireAdminWrite()` menolak akun demo. Semua perubahan wajib memakai yang kedua.
 - **Penyamaran:** `queries.ts` menyamarkan nama dan email sebelum data meninggalkan server, misalnya `S***` dan `s***@example.com`.
 - **Event contoh:** didefinisikan di satu file sebagai jadwal relatif, misalnya "mulai 3 hari lagi pukul 19.00". Event dikenali dari `is_sample` dan `slug`.
+- **Peserta rekaan:** setiap kursi contoh yang terpesan punya tiket atas nama karangan, milik satu akun yang tidak bisa dimasuki (`src/features/orders/sample-attendees.ts`). Jumlah terpesan selalu sama dengan jumlah tiket aktif. Selama event berlangsung, sebagian pesertanya dicatat hadir setiap hari.
 
 ### Tugas harian
 
@@ -159,7 +160,7 @@ Satu cron menjalankan langkah berikut secara terpisah, sehingga kegagalan satu l
 
 1. Menyelesaikan pesanan terlambat.
 2. Menghapus akun demo yang berumur lebih dari 24 jam beserta pesanannya, dan mengembalikan kuota.
-3. Menghapus pesanan event contoh yang sudah selesai, lalu menjadwalkan ulang event itu.
+3. Menghapus pesanan event contoh yang sudah selesai, lalu menjadwalkan ulang event itu. Setelah itu melengkapi peserta rekaan dan kehadirannya.
 4. Mengirim ulang email, jika aktif.
 
 Semua langkah idempotent dan bekerja per kelompok kecil. Pemilik proyek dapat menjalankannya manual dengan `npm run demo:refresh`.

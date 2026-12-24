@@ -3,13 +3,14 @@ import { expireEvents } from "@/features/events/cache";
 import { refreshSamples } from "@/features/events/sample-service";
 import { DAY } from "@/features/events/time";
 import { removeOrders } from "@/features/orders/removal";
+import { SAMPLE_BUYER_EMAIL } from "@/features/orders/sample-attendees";
 import { getDb } from "@/lib/db";
 
 const BATCH = 100;
 
 /**
  * Akun customer demo dihapus setelah 24 jam beserta pesanannya, dan kuotanya kembali.
- * Admin demo dan akun biasa tidak pernah ikut.
+ * Admin demo, pemilik pesanan rekaan, dan akun biasa tidak pernah ikut.
  */
 export async function removeOldDemoUsers(now = new Date()) {
   const before = new Date(now.getTime() - DAY);
@@ -20,6 +21,7 @@ export async function removeOldDemoUsers(now = new Date()) {
         // Dikunci, agar pesanan baru tidak masuk di tengah penghapusan.
         const users = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM users WHERE is_demo AND role = 'CUSTOMER' AND created_at < ${before}
+            AND email <> ${SAMPLE_BUYER_EMAIL}
           ORDER BY id LIMIT ${BATCH} FOR UPDATE`;
         const ids = users.map(({ id }) => id);
         if (ids.length === 0) return 0;

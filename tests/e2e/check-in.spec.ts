@@ -100,6 +100,22 @@ test("US-11, US-12: pindai QR, ketik kode, batalkan check-in, dan unduh peserta"
   await expect(main.getByText("Alasan: Salah orang").first()).toBeVisible();
 });
 
+test("admin demo melihat peserta rekaan yang disamarkan", async ({ page }) => {
+  await startDemo(page);
+  await page.getByRole("button", { name: "Coba sebagai admin" }).click();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { name: "Ringkasan" })).toBeVisible();
+  await page.goto("/admin/events?q=Cahaya+Kota");
+  await main.getByRole("link", { name: "Pameran Cahaya Kota" }).click();
+  await main.getByRole("link", { name: "Peserta" }).click();
+  await main.getByLabel("Kehadiran").selectOption({ label: "Hadir" });
+  await main.getByRole("button", { name: "Terapkan" }).click();
+  await expect(page).toHaveURL(/attendance=in/);
+  await expect(main.getByRole("listitem")).toHaveCount(25);
+  await expect(main.getByText(/^[A-Z]\*\*\*$/)).toHaveCount(25);
+  await expect(main.getByText("@example.com")).toHaveCount(0);
+});
+
 test("kamera ditolak: ada petunjuk, dan kode tetap bisa diketik", async ({ page }) => {
   await startAdmin(page);
   const main = page.getByRole("main");

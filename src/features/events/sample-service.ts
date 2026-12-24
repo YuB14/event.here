@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { removeOrders } from "../orders/removal.ts";
+import { updateSampleAttendees } from "../orders/sample-attendees.ts";
 import { covers } from "./covers.ts";
 import { samples, sampleSchedule } from "./samples.ts";
 
@@ -7,7 +8,7 @@ import { samples, sampleSchedule } from "./samples.ts";
 
 const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-/** Membuat event contoh yang belum ada. Yang sudah ada tidak diubah. */
+/** Membuat event contoh yang belum ada beserta peserta rekaannya. Jadwal dan isi yang sudah ada tidak diubah. */
 export async function seedSamples(db: PrismaClient, now = new Date()) {
   let created = 0;
   for (const sample of samples) {
@@ -45,12 +46,13 @@ export async function seedSamples(db: PrismaClient, now = new Date()) {
     });
     created++;
   }
+  await updateSampleAttendees(db, now);
   return created;
 }
 
 /**
  * Menjadwalkan ulang event contoh yang sudah selesai dan menghapus pesanan lamanya (BR-14).
- * Event yang dibatalkan, ditarik ke draf, atau dibuat admin tidak disentuh.
+ * Peserta rekaannya diganti baru. Event yang dibatalkan, ditarik ke draf, atau dibuat admin tidak disentuh.
  */
 export async function refreshSamples(db: PrismaClient, now = new Date()) {
   const ended = await db.event.findMany({
@@ -71,9 +73,14 @@ export async function refreshSamples(db: PrismaClient, now = new Date()) {
       if (count) {
         await removeOrders(tx, { eventId: id });
         await tx.ticketType.updateMany({ where: { eventId: id }, data: sales });
+        // Kursi contoh ikut kosong bersama pesanannya, jadi dikembalikan ke angka awal.
+        for (const { name, reserved } of sample.tickets) {
+          await tx.ticketType.updateMany({ where: { eventId: id, name, quota: { gte: reserved } }, data: { reservedCount: reserved } });
+        }
       }
       return count;
     });
   }
+  await updateSampleAttendees(db, now);
   return refreshed;
 }
